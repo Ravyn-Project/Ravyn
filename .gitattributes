@@ -1,0 +1,14 @@
+# Normalize line endings: the team works on both Windows and Linux.
+* text=auto eol=lf
+
+# Windows-only files keep CRLF.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sln text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.pdf binary
+*.evtx binary

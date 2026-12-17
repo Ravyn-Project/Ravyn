@@ -1,0 +1,59 @@
+# --- Secrets (agreed rule: no secrets in Git) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+**/config.local.*
+**/secrets/
+
+# --- Model binaries (agreed rule: metadata in Git, binaries out) ---
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.h5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# --- Datasets (large; keep outside Git) ---
+data/raw/
+data/processed/
+*.parquet
+*.evtx
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- Node (dashboard) ---
+node_modules/
+dist/
+build/
+
+# --- .NET / C++ (in case the Agent uses them) ---
+bin/
+obj/
+*.user
+.vs/
+
+# --- Docker volumes and logs ---
+pgdata/
+*.log
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

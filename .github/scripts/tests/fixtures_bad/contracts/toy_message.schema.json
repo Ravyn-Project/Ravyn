@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Toy message (test fixture only, not a Ravyn contract)",
+  "type": "object",
+  "required": ["kind", "count"],
+  "properties": {
+    "kind": {"const": "toy"},
+    "count": {"type": "integer", "minimum": 0}
+  },
+  "additionalProperties": false
+}
