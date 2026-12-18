@@ -1,0 +1,180 @@
+[
+  {
+    "schema_version": 3,
+    "message_type": "canary_alert",
+    "host_id": "WIN-LAB01",
+    "agent_version": "0.4.0",
+    "sent_at": "2026-12-15T09:00:01.000Z",
+    "alert_id": "WIN-LAB01:canary:1",
+    "reason": "critical",
+    "confirmation": "unconfirmed",
+    "canary_id": "canary-budget",
+    "canary_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "attribution": "medium",
+    "candidates": [],
+    "events": [
+      {
+        "event_uid": "WIN-LAB01-etw-000001",
+        "timestamp": "2026-12-15T09:00:01.000Z",
+        "source": "etw",
+        "event_type": "file_write",
+        "process_guid": "guid-ransom-fast",
+        "attribution": "medium",
+        "file_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+        "is_canary": true,
+        "canary_id": "canary-budget",
+        "canary_confirmed": false
+      }
+    ]
+  },
+  {
+    "schema_version": 3,
+    "message_type": "canary_alert",
+    "host_id": "WIN-LAB01",
+    "agent_version": "0.4.0",
+    "sent_at": "2026-12-15T09:00:02.000Z",
+    "alert_id": "WIN-LAB01:canary:2",
+    "reason": "critical",
+    "confirmation": "confirmed",
+    "canary_id": "canary-budget",
+    "canary_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "attribution": "medium",
+    "candidates": [],
+    "events": [
+      {
+        "event_uid": "WIN-LAB01-watchdog-000002",
+        "timestamp": "2026-12-15T09:00:02.000Z",
+        "source": "watchdog",
+        "event_type": "canary_modified",
+        "process_guid": "guid-ransom-fast",
+        "attribution": "medium",
+        "file_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+        "is_canary": true,
+        "canary_id": "canary-budget",
+        "canary_confirmed": true
+      }
+    ]
+  },
+  {
+    "schema_version": 3,
+    "message_type": "canary_alert",
+    "host_id": "WIN-LAB01",
+    "agent_version": "0.4.0",
+    "sent_at": "2026-12-15T09:00:03.000Z",
+    "alert_id": "WIN-LAB01:canary:3",
+    "reason": "critical",
+    "confirmation": "confirmed",
+    "canary_id": "canary-budget",
+    "canary_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "attribution": "medium",
+    "candidates": [],
+    "events": [
+      {
+        "event_uid": "WIN-LAB01-watchdog-000003",
+        "timestamp": "2026-12-15T09:00:03.000Z",
+        "source": "watchdog",
+        "event_type": "canary_modified",
+        "process_guid": "guid-ransom-fast",
+        "attribution": "medium",
+        "file_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-budget.docx",
+        "is_canary": true,
+        "canary_id": "canary-budget",
+        "canary_confirmed": true
+      }
+    ]
+  },
+  {
+    "schema_version": 3,
+    "message_type": "canary_alert",
+    "host_id": "WIN-LAB01",
+    "agent_version": "0.4.0",
+    "sent_at": "2026-12-15T09:00:04.000Z",
+    "alert_id": "WIN-LAB01:canary:4",
+    "reason": "critical",
+    "confirmation": "confirmed",
+    "canary_id": "canary-pictures",
+    "canary_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-pictures.docx",
+    "process": null,
+    "attribution": "unknown",
+    "candidates": [
+      {
+        "guid": "guid-ransom-slow",
+        "image": "C:\\Users\\Test\\AppData\\Roaming\\updater.exe"
+      }
+    ],
+    "events": [
+      {
+        "event_uid": "WIN-LAB01-watchdog-000004",
+        "timestamp": "2026-12-15T09:00:04.000Z",
+        "source": "watchdog",
+        "event_type": "canary_renamed",
+        "process_guid": null,
+        "attribution": "unknown",
+        "file_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-pictures.docx",
+        "is_canary": true,
+        "canary_id": "canary-pictures",
+        "canary_confirmed": true
+      }
+    ]
+  },
+  {
+    "schema_version": 3,
+    "message_type": "canary_alert",
+    "host_id": "WIN-LAB01",
+    "agent_version": "0.4.0",
+    "sent_at": "2026-12-15T09:00:05.000Z",
+    "alert_id": "WIN-LAB01:canary:5",
+    "reason": "critical",
+    "confirmation": "unconfirmed",
+    "canary_id": "canary-notes",
+    "canary_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-notes.docx",
+    "process": {
+      "guid": "guid-av",
+      "pid": 4520,
+      "image": "C:\\Program Files\\Antivirus\\scan.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "attribution": "high",
+    "candidates": [],
+    "events": [
+      {
+        "event_uid": "WIN-LAB01-etw-000005",
+        "timestamp": "2026-12-15T09:00:05.000Z",
+        "source": "etw",
+        "event_type": "file_read",
+        "process_guid": "guid-av",
+        "attribution": "high",
+        "file_path": "C:\\Users\\Test\\Documents\\!RAVYN-decoy-canary-notes.docx",
+        "is_canary": true,
+        "canary_id": "canary-notes",
+        "canary_confirmed": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,906 @@
+[
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:1",
+    "seq": 1,
+    "sent_at": "2026-12-15T09:00:00.500Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:00.500Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 1000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 1000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 1000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 1000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 12,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:2",
+    "seq": 2,
+    "sent_at": "2026-12-15T09:00:01.000Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:01.000Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 2000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 2000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 2000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 2000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 25,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:3",
+    "seq": 3,
+    "sent_at": "2026-12-15T09:00:01.500Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:01.500Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 3000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 3000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 3000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 3000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 38,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:4",
+    "seq": 4,
+    "sent_at": "2026-12-15T09:00:02.000Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:02.000Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:5",
+    "seq": 5,
+    "sent_at": "2026-12-15T09:00:02.500Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:02.500Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 62,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 5000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 62,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 62,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 5000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 62,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:6",
+    "seq": 6,
+    "sent_at": "2026-12-15T09:00:03.000Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:03.000Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 75,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 6000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 75,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 75,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 6000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 75,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:7",
+    "seq": 7,
+    "sent_at": "2026-12-15T09:00:03.500Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:03.500Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 88,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 7000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 88,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 88,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 7000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 88,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 3,
+    "message_type": "process_batch",
+    "host_id": "WIN-LAB01",
+    "batch_id": "WIN-LAB01:guid-ransom-fast:8",
+    "seq": 8,
+    "sent_at": "2026-12-15T09:00:04.000Z",
+    "reason": "max_delay",
+    "process": {
+      "guid": "guid-ransom-fast",
+      "pid": 4520,
+      "image": "C:\\Users\\Test\\AppData\\Local\\Temp\\sample.exe",
+      "parent_image": "C:\\Windows\\explorer.exe",
+      "process_info_source": "sysmon_event_1",
+      "status": "running"
+    },
+    "events": [],
+    "process_stats": {
+      "as_of": "2026-12-15T09:00:04.000Z",
+      "window_seconds": 2.0,
+      "incomplete": false,
+      "distinct_files_written_capped": false,
+      "counted_since_agent_start": false,
+      "since_process_start": {
+        "file_write": {
+          "high": 0,
+          "medium": 100,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 8000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 100,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 100,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 8000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 100,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      },
+      "last_window": {
+        "file_write": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_written": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "distinct_files_written": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_read": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "bytes_read": {
+          "high": 0,
+          "medium": 4000000,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_rename": {
+          "high": 0,
+          "medium": 50,
+          "low": 0,
+          "unknown": 0
+        },
+        "file_delete": {
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0
+        }
+      }
+    }
+  }
+]
