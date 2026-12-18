@@ -1,5 +1,5 @@
 # CODEOWNERS: GitHub asks these teams to review any PR that touches the matching paths.
-# Replace RAVYN_ORG with your GitHub organization name, and create the four teams first.
+# Replace Ravyn-Project with your GitHub organization name, and create the four teams first.
 # The last matching line wins, so specific paths come after general ones.
 #
 # Important: when a line lists several teams, GitHub needs approval from ONE of them,
@@ -7,19 +7,19 @@
 # contract change) is enforced by the PR checklist and the team, not by GitHub alone.
 
 # Default: Pair 4 owns the platform.
-*                         @RAVYN_ORG/pair-4
+*                         @Ravyn-Project/pair-4
 
 # Pair folders
-/agent/                   @RAVYN_ORG/pair-1
-/detection/               @RAVYN_ORG/pair-2
-/testing/                 @RAVYN_ORG/pair-3
-/backend/                 @RAVYN_ORG/pair-4
+/agent/                   @Ravyn-Project/pair-1
+/detection/               @Ravyn-Project/pair-2
+/testing/                 @Ravyn-Project/pair-3
+/backend/                 @Ravyn-Project/pair-4
 
 # Contracts: every pair is notified. Narrow these per message once file names exist,
 # for example:
-# /contracts/process_batch.schema.json   @RAVYN_ORG/pair-1 @RAVYN_ORG/pair-2 @RAVYN_ORG/pair-4
-/contracts/               @RAVYN_ORG/pair-1 @RAVYN_ORG/pair-2 @RAVYN_ORG/pair-3 @RAVYN_ORG/pair-4
+# /contracts/process_batch.schema.json   @Ravyn-Project/pair-1 @Ravyn-Project/pair-2 @Ravyn-Project/pair-4
+/contracts/               @Ravyn-Project/pair-1 @Ravyn-Project/pair-2 @Ravyn-Project/pair-3 @Ravyn-Project/pair-4
 
 # CI and repository settings
-/.github/                 @RAVYN_ORG/pair-4
-/docker-compose.yml       @RAVYN_ORG/pair-4
+/.github/                 @Ravyn-Project/pair-4
+/docker-compose.yml       @Ravyn-Project/pair-4
