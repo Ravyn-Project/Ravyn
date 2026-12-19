@@ -1,0 +1,70 @@
+# Ravyn Hybrid Decision Engine policy.
+#
+# IMPORTANT: every number below is a PLACEHOLDER. Points and thresholds
+# must be set from benign workload runs and simulator runs, and the ML
+# threshold from the model's leave-one-family-out results.
+
+policy_version: "0.3.0"
+
+# Points each signal adds to a process's risk score.
+points:
+  R1: 20               # mass file modification
+  R2: 20               # abnormal I/O (read ~ written)
+  R3: 20               # mass rename
+  R4: 40               # file replacement: write + rename/delete
+  R4E: 10              # early file replacement (weak signal)
+  R5: 40               # sustained file replacement (slow ransomware)
+  R7_unconfirmed: 35   # canary written, not yet confirmed
+  R7_confirmed: 60     # canary changed, confirmed by the Watchdog
+  R7_single_unconfirmed: 20   # unknown process, but only one likely candidate
+  R7_single_confirmed: 35
+  R7_unknown: 10       # one of several candidates, none stands out
+  R7_host_level: 30    # canary changed and no candidate at all: the host itself
+  ML_one: 15           # at least one event at or above the ML threshold
+  ML_many: 25          # at least ml.many_events events at or above it
+
+# Score needed for each state.
+thresholds:
+  suspicious: 30
+  high_risk: 60
+
+ml:
+  model: "../handoff/rf_new_labels_all_clean.joblib"
+  threshold: 0.5       # probability that counts as a ransomware event (not chosen yet)
+  many_events: 3
+
+# High Risk normally needs at least two different sources
+# (rules, canary, ml). These are the only exceptions:
+fast_path:
+  canary_confirmed: true           # a confirmed canary with a known process
+  rules_only_min_score: 80         # rules alone, if their score reaches this...
+  rules_only_requires: ["R4"]      # ...and these rules are among them
+  untrusted_location_only: true    # no rules-only fast path for these folders:
+  trusted_locations: ["c:\\windows\\", "c:\\program files\\", "c:\\program files (x86)\\"]
+
+# Canary alerts with an unknown process: how candidates are treated.
+canary_candidates:
+  pending_seconds: 60   # keep the alert this long and re-rank candidates on new evidence
+  # Never get canary points as a candidate, and are never contained
+  # automatically. They are still scored on their own rules and ML evidence.
+  protected_processes:
+    - csrss.exe
+    - lsass.exe
+    - winlogon.exe
+    - wininit.exe
+    - services.exe
+    - smss.exe
+    - svchost.exe
+    - explorer.exe
+    - system
+
+# A Suspicious process returns to Normal on its own when it has had no new
+# evidence for this long and its active score is below the suspicious
+# threshold. High Risk never returns on its own.
+de_escalation:
+  suspicious_quiet_seconds: 300
+
+# Evidence from last_window rules and from the ML stops counting this many
+# seconds after it was seen. Cumulative (since_process_start) and canary
+# evidence never expires.
+expiry_seconds: 60
