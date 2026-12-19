@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ravyn/contracts/agent_messages_v3.schema.json",
+  "title": "Ravyn Windows Agent message, schema version 3",
+  "description": "One message sent by the Pair 1 Agent: process_batch, process_end, host_batch, canary_alert or heartbeat. Written from 'Ravyn 4.4 - Agent Message Schema v3 Field Reference' (2026-12-03) and its sample file ravyn_agent_messages_v3_sample.json. Fields not listed here are allowed (a newer Agent may add one); the allowed values of the listed fields are closed, as the Field Reference says.",
+  "type": "object",
+  "required": ["message_type"],
+  "properties": {
+    "message_type": { "$ref": "#/$defs/message_type" }
+  },
+  "allOf": [
+    { "if": { "properties": { "message_type": { "const": "process_batch" } } }, "then": { "$ref": "#/$defs/process_batch" } },
+    { "if": { "properties": { "message_type": { "const": "process_end" } } }, "then": { "$ref": "#/$defs/process_end" } },
+    { "if": { "properties": { "message_type": { "const": "host_batch" } } }, "then": { "$ref": "#/$defs/host_batch" } },
+    { "if": { "properties": { "message_type": { "const": "canary_alert" } } }, "then": { "$ref": "#/$defs/canary_alert" } },
+    { "if": { "properties": { "message_type": { "const": "heartbeat" } } }, "then": { "$ref": "#/$defs/heartbeat" } }
+  ],
+
+  "$defs": {
+    "utc_time": {
+      "description": "UTC time with milliseconds, for example 2026-12-03T09:30:10.302Z",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "utc_time_or_null": { "anyOf": [ { "$ref": "#/$defs/utc_time" }, { "type": "null" } ] },
+    "string_or_null": { "type": ["string", "null"] },
+    "integer_or_null": { "type": ["integer", "null"] },
+    "count": { "type": "integer", "minimum": 0 },
+
+    "message_type": { "enum": ["process_batch", "process_end", "host_batch", "canary_alert", "heartbeat"] },
+    "reason": { "enum": ["max_delay", "batch_full", "critical", "process_end"] },
+    "attribution": { "enum": ["high", "medium", "low", "unknown"] },
+
+    "envelope": {
+      "description": "The five fields every message starts with.",
+      "type": "object",
+      "required": ["schema_version", "message_type", "host_id", "agent_version", "sent_at"],
+      "properties": {
+        "schema_version": { "const": 3 },
+        "message_type": { "$ref": "#/$defs/message_type" },
+        "host_id": { "type": "string", "minLength": 1 },
+        "agent_version": { "type": "string", "minLength": 1 },
+        "sent_at": { "$ref": "#/$defs/utc_time", "description": "When the Agent created the message. Stays the same on retry" }
+      }
+    },
+
+    "batch": {
+      "description": "Fields shared by process_batch, process_end and host_batch.",
+      "allOf": [ { "$ref": "#/$defs/envelope" } ],
+      "type": "object",
+      "required": ["batch_id", "seq", "reason", "process", "events", "process_stats"],
+      "properties": {
+        "batch_id": { "type": "string", "pattern": "^.+:.+:[1-9][0-9]*$", "description": "<host_id>:<process guid>:<seq>, or <host_id>:host:<seq>" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "reason": { "$ref": "#/$defs/reason" },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "process_stats": { "$ref": "#/$defs/process_stats" }
+      }
+    },
+
+    "process_batch": {
+      "allOf": [ { "$ref": "#/$defs/batch" } ],
+      "properties": {
+        "process": { "$ref": "#/$defs/process" },
+        "events": { "items": { "not": { "properties": { "attribution": { "const": "unknown" } }, "required": ["attribution"] } } }
+      }
+    },
+
+    "process_end": {
+      "allOf": [ { "$ref": "#/$defs/batch" } ],
+      "properties": {
+        "reason": { "const": "process_end" },
+        "process": {
+          "allOf": [ { "$ref": "#/$defs/process" } ],
+          "required": ["end_time", "exit_code"],
+          "properties": { "status": { "const": "terminated" } }
+        },
+        "events": { "items": { "not": { "properties": { "attribution": { "const": "unknown" } }, "required": ["attribution"] } } }
+      }
+    },
+
+    "host_batch": {
+      "allOf": [ { "$ref": "#/$defs/batch" } ],
+      "properties": {
+        "batch_id": { "pattern": "^.+:host:[1-9][0-9]*$" },
+        "process": { "type": "null" },
+        "events": { "items": { "properties": { "attribution": { "const": "unknown" } } } }
+      }
+    },
+
+    "canary_alert": {
+      "allOf": [ { "$ref": "#/$defs/envelope" } ],
+      "type": "object",
+      "required": ["alert_id", "reason", "confirmation", "canary_id", "canary_path", "process", "attribution", "candidates", "events"],
+      "properties": {
+        "alert_id": { "type": "string", "pattern": "^.+:canary:[0-9]+$" },
+        "reason": { "const": "critical" },
+        "confirmation": { "enum": ["unconfirmed", "confirmed"] },
+        "canary_id": { "type": "string", "minLength": 1 },
+        "canary_path": { "type": "string", "minLength": 1 },
+        "process": { "anyOf": [ { "$ref": "#/$defs/process" }, { "type": "null" } ] },
+        "attribution": { "$ref": "#/$defs/attribution" },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["guid", "pid", "image"],
+            "properties": {
+              "guid": { "$ref": "#/$defs/string_or_null" },
+              "pid": { "type": "integer" },
+              "image": { "$ref": "#/$defs/string_or_null" }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [ { "$ref": "#/$defs/event" } ],
+            "properties": { "is_canary": { "const": true } },
+            "required": ["canary_id", "canary_confirmed"]
+          }
+        }
+      },
+      "$comment": "process is null exactly when attribution is unknown (candidates are listed only then); an unconfirmed alert carries the ETW event, a confirmed one the Watchdog event",
+      "if": { "properties": { "attribution": { "const": "unknown" } }, "required": ["attribution"] },
+      "then": { "properties": { "process": { "type": "null" } } },
+      "else": { "properties": { "process": { "type": "object" }, "candidates": { "maxItems": 0 } } },
+      "dependentSchemas": {
+        "confirmation": {
+          "if": { "properties": { "confirmation": { "const": "unconfirmed" } } },
+          "then": { "properties": { "events": { "items": { "properties": { "source": { "const": "etw" }, "canary_confirmed": { "const": false } } } } } },
+          "else": { "properties": { "events": { "items": { "properties": { "source": { "const": "watchdog" }, "canary_confirmed": { "const": true } } } } } }
+        }
+      }
+    },
+
+    "heartbeat": {
+      "allOf": [ { "$ref": "#/$defs/envelope" } ],
+      "type": "object",
+      "required": ["heartbeat_id", "interval_seconds", "period", "agent_start", "boot_time", "clock", "sources", "queue", "totals", "settings"],
+      "properties": {
+        "heartbeat_id": { "type": "string", "pattern": "^.+:heartbeat:[0-9]+$" },
+        "interval_seconds": { "type": "integer", "minimum": 1 },
+        "period": {
+          "type": "object",
+          "required": ["from", "to"],
+          "properties": { "from": { "$ref": "#/$defs/utc_time" }, "to": { "$ref": "#/$defs/utc_time" } }
+        },
+        "agent_start": { "$ref": "#/$defs/utc_time" },
+        "boot_time": { "$ref": "#/$defs/utc_time" },
+        "clock": {
+          "type": "object",
+          "required": ["clock_changes_in_period", "backend_offset_ms"],
+          "properties": {
+            "clock_changes_in_period": { "$ref": "#/$defs/count" },
+            "backend_offset_ms": { "$ref": "#/$defs/integer_or_null", "description": "null until the transport is agreed with Pair 4" }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "required": ["sysmon", "etw_kernel_file", "etw_kernel_process", "watchdog"],
+          "properties": {
+            "sysmon": {
+              "allOf": [ { "$ref": "#/$defs/source_status" } ],
+              "required": ["config_sha256"],
+              "properties": { "config_sha256": { "type": "string" } }
+            },
+            "etw_kernel_file": { "$ref": "#/$defs/source_status" },
+            "etw_kernel_process": { "$ref": "#/$defs/source_status" },
+            "watchdog": {
+              "allOf": [ { "$ref": "#/$defs/source_status" } ],
+              "required": ["canary_count", "canaries_intact"],
+              "properties": { "canary_count": { "$ref": "#/$defs/count" }, "canaries_intact": { "$ref": "#/$defs/count" } }
+            }
+          }
+        },
+        "queue": {
+          "type": "object",
+          "required": ["pending_messages", "oldest_pending_at", "disk_bytes"],
+          "properties": {
+            "pending_messages": { "$ref": "#/$defs/count" },
+            "oldest_pending_at": { "$ref": "#/$defs/utc_time_or_null" },
+            "disk_bytes": { "$ref": "#/$defs/count" }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "required": ["messages_by_type", "events_by_source", "events_total", "duplicate_events", "corroborating_events", "late_events", "unattributed_events"],
+          "properties": {
+            "messages_by_type": { "type": "object", "propertyNames": { "$ref": "#/$defs/message_type" }, "additionalProperties": { "$ref": "#/$defs/count" } },
+            "events_by_source": { "type": "object", "propertyNames": { "enum": ["sysmon", "etw", "watchdog", "system"] }, "additionalProperties": { "$ref": "#/$defs/count" } },
+            "events_total": { "$ref": "#/$defs/count" },
+            "duplicate_events": { "$ref": "#/$defs/count" },
+            "corroborating_events": { "$ref": "#/$defs/count" },
+            "late_events": { "$ref": "#/$defs/count" },
+            "unattributed_events": { "$ref": "#/$defs/count" }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "required": ["batch_max_delay_ms", "batch_max_events", "window_seconds", "read_events_enabled", "local_copy_enabled"],
+          "properties": {
+            "batch_max_delay_ms": { "type": "integer", "minimum": 1 },
+            "batch_max_events": { "type": "integer", "minimum": 1 },
+            "window_seconds": { "type": "integer", "minimum": 1 },
+            "read_events_enabled": { "type": "boolean" },
+            "local_copy_enabled": { "type": "boolean" },
+            "hold_ms": { "type": "integer", "minimum": 0, "description": "Reorder hold before events are batched (ms); absent in heartbeats of Agents before 2026-12-18" },
+            "flush_ms": { "type": "integer", "minimum": 0, "description": "ETW buffer flush interval (ms), 0 = off; absent in heartbeats of Agents before 2026-12-18" }
+          }
+        }
+      }
+    },
+
+    "source_status": {
+      "type": "object",
+      "required": ["status", "dropped_events", "loss_ranges"],
+      "properties": {
+        "status": { "enum": ["running", "degraded", "stopped"] },
+        "dropped_events": { "$ref": "#/$defs/count", "description": "Events of this source the Agent lost since agent_start (a running total, not for the period)" },
+        "loss_ranges": {
+          "description": "Time ranges in which events were lost, found in this heartbeat's period",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": { "from": { "$ref": "#/$defs/utc_time" }, "to": { "$ref": "#/$defs/utc_time" } }
+          }
+        }
+      }
+    },
+
+    "process": {
+      "description": "The process block. The fields marked 'always' in the Field Reference are required; the first batch of a process adds the rest.",
+      "type": "object",
+      "required": ["guid", "guid_source", "pid", "image", "parent_image", "process_info_source", "status"],
+      "properties": {
+        "guid": { "type": "string", "minLength": 1 },
+        "guid_source": { "enum": ["sysmon", "agent"] },
+        "pid": { "type": "integer" },
+        "image": { "$ref": "#/$defs/string_or_null" },
+        "parent_image": { "$ref": "#/$defs/string_or_null" },
+        "process_info_source": { "enum": ["sysmon_event_1", "etw_kernel_process", "process_list", "none"] },
+        "status": { "enum": ["running", "terminated"] },
+        "sequence_number": { "$ref": "#/$defs/integer_or_null" },
+        "parent_sequence_number": { "$ref": "#/$defs/integer_or_null" },
+        "parent_guid": { "$ref": "#/$defs/string_or_null" },
+        "parent_pid": { "$ref": "#/$defs/integer_or_null" },
+        "process_name": { "$ref": "#/$defs/string_or_null" },
+        "parent_name": { "$ref": "#/$defs/string_or_null" },
+        "command_line": { "$ref": "#/$defs/string_or_null" },
+        "user": { "$ref": "#/$defs/string_or_null" },
+        "integrity_level": { "$ref": "#/$defs/string_or_null" },
+        "start_time": { "$ref": "#/$defs/utc_time_or_null" },
+        "end_time": { "$ref": "#/$defs/utc_time_or_null" },
+        "exit_code": { "$ref": "#/$defs/integer_or_null" }
+      }
+    },
+
+    "counter": {
+      "type": "object",
+      "required": ["high", "medium", "low", "unknown"],
+      "properties": {
+        "high": { "$ref": "#/$defs/count" },
+        "medium": { "$ref": "#/$defs/count" },
+        "low": { "$ref": "#/$defs/count" },
+        "unknown": { "$ref": "#/$defs/count" }
+      }
+    },
+    "window_counter": {
+      "description": "A last_window counter: each value is null when the window was not fully covered (the Agent started inside it, or ETW was down in it), as process_stats v1 Counter Definitions says.",
+      "type": "object",
+      "required": ["high", "medium", "low", "unknown"],
+      "properties": {
+        "high": { "type": ["integer", "null"], "minimum": 0 },
+        "medium": { "type": ["integer", "null"], "minimum": 0 },
+        "low": { "type": ["integer", "null"], "minimum": 0 },
+        "unknown": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "window_counter_block": {
+      "type": "object",
+      "required": ["file_write", "bytes_written", "distinct_files_written", "file_read", "bytes_read", "file_rename", "file_delete"],
+      "properties": {
+        "file_write": { "$ref": "#/$defs/window_counter" },
+        "bytes_written": { "$ref": "#/$defs/window_counter" },
+        "distinct_files_written": { "$ref": "#/$defs/window_counter" },
+        "file_read": { "$ref": "#/$defs/window_counter" },
+        "bytes_read": { "$ref": "#/$defs/window_counter" },
+        "file_rename": { "$ref": "#/$defs/window_counter" },
+        "file_delete": { "$ref": "#/$defs/window_counter" }
+      }
+    },
+    "counter_block": {
+      "type": "object",
+      "required": ["file_write", "bytes_written", "distinct_files_written", "file_read", "bytes_read", "file_rename", "file_delete"],
+      "properties": {
+        "file_write": { "$ref": "#/$defs/counter" },
+        "bytes_written": { "$ref": "#/$defs/counter" },
+        "distinct_files_written": { "$ref": "#/$defs/counter" },
+        "file_read": { "$ref": "#/$defs/counter" },
+        "bytes_read": { "$ref": "#/$defs/counter" },
+        "file_rename": { "$ref": "#/$defs/counter" },
+        "file_delete": { "$ref": "#/$defs/counter" }
+      }
+    },
+    "process_stats": {
+      "description": "Counter snapshot, as defined in process_stats v1 Counter Definitions.",
+      "type": "object",
+      "required": ["as_of", "window_seconds", "incomplete", "distinct_files_written_capped", "counted_since_agent_start", "agent_start", "since_process_start", "last_window"],
+      "properties": {
+        "as_of": { "$ref": "#/$defs/utc_time" },
+        "window_seconds": { "type": "integer", "minimum": 1 },
+        "incomplete": { "type": "boolean" },
+        "distinct_files_written_capped": { "type": "boolean" },
+        "counted_since_agent_start": { "type": "boolean" },
+        "agent_start": { "$ref": "#/$defs/utc_time" },
+        "since_process_start": { "$ref": "#/$defs/counter_block" },
+        "last_window": { "$ref": "#/$defs/window_counter_block" }
+      }
+    },
+
+    "event": {
+      "description": "One event: the common fields, then the fields of its event_type.",
+      "type": "object",
+      "required": ["event_uid", "timestamp", "received_at", "late", "source", "provider", "raw_event_id", "event_type",
+                   "pid", "process_guid", "attribution", "attribution_method", "is_canary", "dedup_status", "duplicate_of"],
+      "properties": {
+        "event_uid": { "type": "string", "pattern": "^.+-(sysmon|etw|watchdog|system)-[0-9]+$" },
+        "timestamp": { "$ref": "#/$defs/utc_time" },
+        "received_at": { "$ref": "#/$defs/utc_time" },
+        "late": { "type": "boolean" },
+        "source": { "enum": ["sysmon", "etw", "watchdog", "system"] },
+        "provider": { "$ref": "#/$defs/string_or_null" },
+        "raw_event_id": { "$ref": "#/$defs/integer_or_null" },
+        "event_type": { "type": "string" },
+        "rule_name": { "type": "string" },
+        "pid": { "$ref": "#/$defs/integer_or_null" },
+        "process_guid": { "$ref": "#/$defs/string_or_null" },
+        "image": { "type": "string" },
+        "attribution": { "$ref": "#/$defs/attribution" },
+        "attribution_method": { "enum": ["sysmon_process_guid", "etw_pid_kernel_process", "etw_pid_only", "watchdog_etw_match", "none"] },
+        "note": { "enum": ["sysmon_archive", "system_pid"] },
+        "is_canary": { "type": "boolean" },
+        "canary_id": { "type": "string" },
+        "canary_confirmed": { "type": "boolean" },
+        "dedup_status": { "enum": ["unique", "duplicate", "corroborating"] },
+        "duplicate_of": { "$ref": "#/$defs/string_or_null" }
+      },
+      "allOf": [
+        { "$comment": "source and event_type",
+          "if": { "properties": { "source": { "const": "sysmon" } } },
+          "then": {
+            "required": ["rule_name", "image"],
+            "properties": { "event_type": { "enum": ["process_create", "file_creation_time_changed", "network_connect", "process_terminate", "image_load",
+              "process_access", "file_create", "registry_key_event", "registry_value_set", "file_stream_created", "pipe_created", "dns_query",
+              "file_delete_archived", "file_executable_detected"] } }
+          },
+          "else": { "not": { "required": ["image"] } } },
+        { "if": { "properties": { "source": { "const": "etw" } } },
+          "then": { "properties": { "event_type": { "enum": ["file_write", "file_rename", "file_delete"] } } } },
+        { "if": { "properties": { "source": { "const": "watchdog" } } },
+          "then": { "properties": { "event_type": { "enum": ["canary_modified", "canary_renamed", "canary_deleted"] }, "provider": { "type": "null" }, "raw_event_id": { "type": "null" } } } },
+        { "if": { "properties": { "source": { "const": "system" } } },
+          "then": { "properties": { "event_type": { "const": "clock_changed" } } } },
+
+        { "$comment": "attribution_method and attribution level",
+          "if": { "properties": { "attribution_method": { "const": "sysmon_process_guid" } } }, "then": { "properties": { "attribution": { "const": "high" } } } },
+        { "if": { "properties": { "attribution_method": { "const": "etw_pid_kernel_process" } } }, "then": { "properties": { "attribution": { "const": "medium" } } } },
+        { "if": { "properties": { "attribution_method": { "const": "etw_pid_only" } } }, "then": { "properties": { "attribution": { "const": "low" } } } },
+        { "if": { "properties": { "attribution_method": { "const": "none" } } }, "then": { "properties": { "attribution": { "const": "unknown" } } } },
+
+        { "$comment": "duplicate_of is set exactly for duplicate and corroborating events",
+          "if": { "properties": { "dedup_status": { "const": "unique" } } },
+          "then": { "properties": { "duplicate_of": { "type": "null" } } },
+          "else": { "properties": { "duplicate_of": { "type": "string" } } } },
+
+        { "if": { "properties": { "is_canary": { "const": true } } }, "then": { "required": ["canary_id", "canary_confirmed"] } },
+
+        { "$comment": "type-specific fields",
+          "if": { "properties": { "event_type": { "const": "process_create" } } },
+          "then": { "required": ["parent_image", "parent_process_guid", "parent_pid", "command_line", "parent_command_line", "user", "integrity_level"],
+                    "properties": { "raw_event_id": { "const": 1 }, "parent_image": { "$ref": "#/$defs/string_or_null" }, "parent_process_guid": { "type": "string" },
+                      "parent_pid": { "type": "integer" }, "command_line": { "type": "string" }, "parent_command_line": { "type": "string" },
+                      "user": { "type": "string" }, "integrity_level": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_creation_time_changed" } } },
+          "then": { "required": ["file_path", "creation_time_new", "creation_time_previous"],
+                    "properties": { "raw_event_id": { "const": 2 }, "file_path": { "type": "string" }, "creation_time_new": { "$ref": "#/$defs/utc_time" }, "creation_time_previous": { "$ref": "#/$defs/utc_time" } } } },
+        { "if": { "properties": { "event_type": { "const": "network_connect" } } },
+          "then": { "required": ["protocol", "source_ip", "source_port", "destination_ip", "destination_port"],
+                    "properties": { "raw_event_id": { "const": 3 }, "protocol": { "type": "string" }, "source_ip": { "type": "string" }, "source_port": { "type": "integer" },
+                      "destination_ip": { "type": "string" }, "destination_port": { "type": "integer" } } } },
+        { "if": { "properties": { "event_type": { "const": "process_terminate" } } },
+          "then": { "properties": { "raw_event_id": { "const": 5 } } } },
+        { "if": { "properties": { "event_type": { "const": "image_load" } } },
+          "then": { "required": ["image_loaded", "original_file_name", "signed"],
+                    "properties": { "raw_event_id": { "const": 7 }, "image_loaded": { "type": "string" }, "original_file_name": { "type": "string" }, "signed": { "type": "boolean" } } } },
+        { "if": { "properties": { "event_type": { "const": "process_access" } } },
+          "then": { "required": ["target_image", "target_process_guid", "granted_access"],
+                    "properties": { "raw_event_id": { "const": 10 }, "target_image": { "type": "string" }, "target_process_guid": { "type": "string" }, "granted_access": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_create" } } },
+          "then": { "required": ["file_path"], "properties": { "raw_event_id": { "const": 11 }, "file_path": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "registry_key_event" } } },
+          "then": { "required": ["registry_key", "registry_event_type"],
+                    "properties": { "raw_event_id": { "const": 12 }, "registry_key": { "type": "string" }, "registry_event_type": { "enum": ["DeleteKey", "DeleteValue"] } } } },
+        { "if": { "properties": { "event_type": { "const": "registry_value_set" } } },
+          "then": { "required": ["registry_key", "registry_value"],
+                    "properties": { "raw_event_id": { "const": 13 }, "registry_key": { "type": "string" }, "registry_value": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_stream_created" } } },
+          "then": { "required": ["file_path"], "properties": { "raw_event_id": { "const": 15 }, "file_path": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "pipe_created" } } },
+          "then": { "required": ["pipe_name", "pipe_is_anonymous"],
+                    "properties": { "raw_event_id": { "const": 17 }, "pipe_name": { "type": "string" }, "pipe_is_anonymous": { "type": "boolean" } } } },
+        { "if": { "properties": { "event_type": { "const": "dns_query" } } },
+          "then": { "required": ["query_name", "query_status", "query_results"],
+                    "properties": { "raw_event_id": { "const": 22 }, "query_name": { "type": "string" }, "query_status": { "type": "string" }, "query_results": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_delete_archived" } } },
+          "then": { "required": ["file_path", "is_executable", "archived"],
+                    "properties": { "raw_event_id": { "const": 23 }, "file_path": { "type": "string" }, "is_executable": { "type": "boolean" }, "archived": { "type": "boolean" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_executable_detected" } } },
+          "then": { "required": ["file_path"], "properties": { "raw_event_id": { "const": 29 }, "file_path": { "type": "string" } } } },
+
+        { "if": { "properties": { "event_type": { "const": "file_write" } } },
+          "then": { "required": ["file_path", "file_key", "bytes", "offset"],
+                    "properties": { "raw_event_id": { "const": 16 }, "file_path": { "$ref": "#/$defs/string_or_null" }, "file_key": { "$ref": "#/$defs/string_or_null" },
+                      "bytes": { "$ref": "#/$defs/count" }, "offset": { "$ref": "#/$defs/count" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_rename" } } },
+          "then": { "required": ["file_path", "new_file_path", "old_path_status", "file_key"],
+                    "properties": { "raw_event_id": { "const": 27 }, "file_path": { "$ref": "#/$defs/string_or_null" }, "new_file_path": { "type": "string" },
+                      "old_path_status": { "enum": ["resolved", "unresolved"] }, "file_key": { "$ref": "#/$defs/string_or_null" } } } },
+        { "if": { "properties": { "event_type": { "const": "file_delete" } } },
+          "then": { "required": ["file_path", "file_key"],
+                    "properties": { "raw_event_id": { "const": 26 }, "file_path": { "$ref": "#/$defs/string_or_null" }, "file_key": { "$ref": "#/$defs/string_or_null" } } } },
+
+        { "if": { "properties": { "event_type": { "enum": ["canary_modified", "canary_renamed", "canary_deleted"] } } },
+          "then": { "required": ["file_path", "last_intact_utc", "detected_utc", "before", "after"],
+                    "properties": { "file_path": { "type": "string" }, "last_intact_utc": { "$ref": "#/$defs/utc_time" }, "detected_utc": { "$ref": "#/$defs/utc_time" },
+                      "before": { "$ref": "#/$defs/file_state" } } } },
+        { "if": { "properties": { "event_type": { "const": "canary_modified" } } },
+          "then": { "properties": { "after": { "$ref": "#/$defs/file_state" } } } },
+        { "if": { "properties": { "event_type": { "const": "canary_renamed" } } },
+          "then": { "required": ["new_file_path"], "properties": { "new_file_path": { "type": "string" }, "after": { "$ref": "#/$defs/file_state" } } } },
+        { "if": { "properties": { "event_type": { "const": "canary_deleted" } } },
+          "then": { "properties": { "after": { "type": "null" } } } },
+
+        { "if": { "properties": { "event_type": { "const": "clock_changed" } } },
+          "then": { "required": ["old_time", "new_time", "delta_ms", "changed_by"],
+                    "properties": { "raw_event_id": { "const": 1 }, "old_time": { "$ref": "#/$defs/utc_time" }, "new_time": { "$ref": "#/$defs/utc_time" },
+                      "delta_ms": { "type": "integer" }, "changed_by": { "$ref": "#/$defs/string_or_null" } } } }
+      ]
+    },
+
+    "file_state": {
+      "type": "object",
+      "required": ["size", "sha256"],
+      "properties": { "size": { "$ref": "#/$defs/count" }, "sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" } }
+    }
+  }
+}
