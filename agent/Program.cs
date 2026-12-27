@@ -17,7 +17,7 @@
 //   Ravyn.Agent.exe --seconds 90 [--url <receiver>] [--queue <db>] [--heartbeat-seconds 60]   (test run, own queue)
 //   Ravyn.Agent.exe --console [--settings <file>]      (service logic in this window, until Ctrl+C)
 //   Ravyn.Agent.exe --service                          (started by the service manager only)
-//   Ravyn.Agent.exe --receiver [--prefix http://127.0.0.1:8787/] [--recv-out C:\Ravyn\recv] [--fail-every N]
+//   Ravyn.Agent.exe --receiver [--prefix http://127.0.0.1:8787/] [--recv-out C:\Ravyn\recv] [--fail-every N] [--reject-every N] [--token <value>]
 //   Ravyn.Agent.exe --export-queue <file.jsonl> [--queue <db>]
 //   Ravyn.Agent.exe --burst <empty folder> [--files 1000] [--size-kb 64] [--rate 0]   (M7 load generator, see Burst)
 //   self-test (default): creates its own test canaries and manifest under C:\Ravyn\test-canary
@@ -64,7 +64,8 @@ static class Program
         string? exportTo = null;
         bool receiver = false;
         string prefix = "http://127.0.0.1:8787/", recvOut = @"C:\Ravyn\recv";
-        int failEvery = 0;
+        int failEvery = 0, rejectEvery = 0;
+        string? recvToken = null;
         for (int i = 0; i < args.Length; i++)
         {
             string a = args[i];
@@ -85,11 +86,14 @@ static class Program
             else if (a == "--prefix" && more) prefix = args[++i];
             else if (a == "--recv-out" && more) recvOut = args[++i];
             else if (a == "--fail-every" && more) failEvery = int.Parse(args[++i], CultureInfo.InvariantCulture);
+            else if (a == "--reject-every" && more) rejectEvery = int.Parse(args[++i], CultureInfo.InvariantCulture);
+            else if (a == "--token" && more) recvToken = args[++i];
+            else if (a == "--token-file" && more) s.TokenFile = args[++i];
             else if (a == "--local-copy") s.LocalCopy = true;
             else if (a == "--restore-seconds" && more) s.RestoreSeconds = Math.Max(0, int.Parse(args[++i], CultureInfo.InvariantCulture));
             else if (a == "--settings" && more) i++;
         }
-        if (receiver) return Receiver.Run(prefix, recvOut, failEvery);
+        if (receiver) return Receiver.Run(prefix, recvOut, failEvery, rejectEvery, recvToken);
         if (exportTo != null) return OutboxQueue.Export(s.QueuePath, exportTo);
 
         if (s.Seconds < 30) s.Seconds = 30;
@@ -138,6 +142,10 @@ sealed class Settings
     // 2026-12-18 (user decision, Pair 2's question): under a heavy burst with Defender busy the Agent at normal priority
     // did not get the CPU and stalled for 1-2 min; at AboveNormal the burst delay fell from median 22-48 s to about 1 s.
     public string Priority = "AboveNormal";          // Normal | AboveNormal | BelowNormal | High (RealTime is refused)
+    // 2026-12-27 (user decision, Pair 4's proposal): one token per host, sent as "Authorization: Bearer <token>". It is kept in a
+    // file of its own (first line), not in settings.json, so the settings can be shown or shared without it. The Agent
+    // limits the file to SYSTEM and Administrators at start. No file or an empty one: requests go without the header.
+    public string TokenFile = Path.Combine(AgentDir, "token.txt");
 
     // settings.json (snake_case names); missing file or fields keep the defaults.
     public static Settings Load(string file)
@@ -156,6 +164,7 @@ sealed class Settings
         s.LocalCopy = B("local_copy") ?? s.LocalCopy;
         s.LocalCopyMaxMb = Math.Max(1, I("local_copy_max_mb") ?? (int)s.LocalCopyMaxMb);
         s.Priority = S("priority") ?? s.Priority;
+        s.TokenFile = S("token_file") ?? s.TokenFile;
         s.HeartbeatSeconds = Math.Max(5, I("heartbeat_seconds") ?? s.HeartbeatSeconds);
         s.HoldMs = I("hold_ms") ?? s.HoldMs;
         s.FlushMs = Math.Max(0, I("flush_ms") ?? s.FlushMs);
@@ -555,6 +564,30 @@ sealed class Agent
         return computed;
     }
 
+    // Reads the token (first line of TokenFile) after limiting the file to SYSTEM and Administrators. The token itself is never logged.
+    string? LoadToken()
+    {
+        string f = set.TokenFile;
+        if (!File.Exists(f)) { Log($"Token: none ({f} not found); requests are sent without Authorization"); return null; }
+        try
+        {
+            var sec = new System.Security.AccessControl.FileSecurity();
+            sec.SetAccessRuleProtection(true, false);
+            foreach (var sid in new[] { System.Security.Principal.WellKnownSidType.LocalSystemSid, System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid })
+                sec.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(new System.Security.Principal.SecurityIdentifier(sid, null),
+                    System.Security.AccessControl.FileSystemRights.FullControl, System.Security.AccessControl.AccessControlType.Allow));
+            new FileInfo(f).SetAccessControl(sec);
+        }
+        catch (Exception ex) { Log($"Token file {f}: rights not set ({ex.Message})"); }
+        string? t = null;
+        try { t = File.ReadLines(f).FirstOrDefault()?.Trim(); } catch (Exception ex) { Log($"Token file {f} not read: {ex.Message}"); }
+        if (string.IsNullOrEmpty(t)) { Log($"Token: {f} is empty; requests are sent without Authorization"); return null; }
+        Log($"Token: from {f} ({t.Length} characters), sent as Authorization: Bearer");
+        if (set.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !set.Url.Contains("127.0.0.1") && !set.Url.Contains("localhost"))
+            Log("Warning: the token is sent over http, not https");
+        return t;
+    }
+
     void SetPriority()
     {
         try
@@ -780,7 +813,7 @@ sealed class Agent
             watchdog = new Watchdog(canaries, watchIn, set.RestoreSeconds > 0 ? TimeSpan.FromSeconds(set.RestoreSeconds) : null);
             watchdog.Start();
         }
-        sender = new Sender(queue.Path, set.Url);
+        sender = new Sender(queue.Path, set.Url, LoadToken(), Log);
         sender.Start();
 
         var sw = Stopwatch.StartNew();
@@ -3137,13 +3170,19 @@ sealed class OutboxQueue : IDisposable
 // 2026-12-18 (user decision, Pair 4 agreed the backend needs no overall order): a pending canary_alert is sent
 // before any other pending message, so under load an alert does not wait behind batches. Batches, heartbeats and
 // alerts each keep their own order (oldest first).
-// 2xx = delivered. 4xx (not 408/429) = rejected: after 3 rejections the message is set aside and
-// the sender goes on. Anything else (no answer, 5xx, 408, 429) = wait and retry the same message:
-// 1 s, doubling up to 60 s, +-20%.
+// Replies (2026-12-27, user decision on Pair 4's proposal):
+//   2xx = delivered (Pair 4's ack body {"ack", "status": "stored" | "duplicate"} is not needed for this).
+//   400, 422, 413 = the message itself is rejected: set aside at once (kept in the queue, never deleted; counted in the
+//   heartbeat) and the sender goes on. Before: set aside after 3 rejections.
+//   401, 403 = bad or missing token: the message stays pending; retried every 60 s (+-20%) until the token works.
+//   Any other reply, no answer, 5xx, 408, 429 = wait and retry the same message: 1 s, doubling up to 60 s, +-20%.
+//   (Other 4xx such as 404 are a setting or server problem, not the message's, so they are retried too: assumption.)
 sealed class Sender
 {
-    const int MaxRejections = 3;
     readonly string dbPath, url;
+    readonly string? token;
+    readonly Action<string> log;
+    string? lastProblem;
     Thread? th;
     volatile bool stopNow;
     DateTime drainUntil = DateTime.MaxValue;
@@ -3154,7 +3193,16 @@ sealed class Sender
     public long SetAside => Interlocked.Read(ref setAside);
     public volatile string ReceiverStatus = "not tried";
 
-    public Sender(string dbPath, string url) { this.dbPath = dbPath; this.url = url; }
+    public Sender(string dbPath, string url, string? token = null, Action<string>? log = null)
+    { this.dbPath = dbPath; this.url = url; this.token = token; this.log = log ?? (m => Console.WriteLine(m)); }
+
+    // agent.log gets one line when a kind of problem starts and one when sending works again, not one per retry.
+    void Problem(string? kind, string text)
+    {
+        if (kind == lastProblem) return;
+        if (kind != null) log(text); else if (lastProblem != null) log("Sender: the receiver accepts messages again");
+        lastProblem = kind;
+    }
 
     public void Start()
     {
@@ -3208,6 +3256,7 @@ sealed class Sender
             {
                 using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
                 req.Headers.Add("X-Ravyn-Message-Id", msgId);
+                if (token != null) req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
                 using var resp = http.Send(req);
                 code = (int)resp.StatusCode;
             }
@@ -3220,23 +3269,30 @@ sealed class Sender
                 if (!Update(db, id, "UPDATE outbox SET status = 1, sent_at = $t WHERE id = $id")) { Interlocked.Increment(ref dbErrors); Pause(1); continue; }
                 Interlocked.Increment(ref sent);
                 ReceiverStatus = "ok";
+                Problem(null, "");
                 backoff = 0;
                 continue;
             }
-            if (code >= 400 && code < 500 && code != 408 && code != 429)
+            if (code is 400 or 422 or 413)
             {
-                tries++;
-                bool aside = tries >= MaxRejections;
-                if (!Update(db, id, aside ? "UPDATE outbox SET status = 2, tries = tries + 1, last_error = $e WHERE id = $id"
-                                          : "UPDATE outbox SET tries = tries + 1, last_error = $e WHERE id = $id", $"HTTP {code}"))
-                { Interlocked.Increment(ref dbErrors); Pause(1); continue; }   // rejection not saved: the message is tried again
-                if (aside) { Interlocked.Increment(ref setAside); Console.WriteLine($"\nSet aside after {MaxRejections} rejections: {msgId} (HTTP {code})"); }
+                if (!Update(db, id, "UPDATE outbox SET status = 2, tries = tries + 1, last_error = $e WHERE id = $id", $"HTTP {code}"))
+                { Interlocked.Increment(ref dbErrors); Pause(1); continue; }   // not saved: the message is tried again
+                Interlocked.Increment(ref setAside);
+                log($"Sender: message {msgId} rejected (HTTP {code}); set aside, kept in the queue");
                 ReceiverStatus = "rejecting";
-                Pause(1);
                 continue;
             }
             Interlocked.Increment(ref failures);
+            if (code is 401 or 403)
+            {
+                ReceiverStatus = $"token refused (HTTP {code})";
+                Problem("auth", $"Sender: the receiver refuses the token (HTTP {code}); messages stay in the queue, retried every 60 s");
+                Pause(60 * (0.8 + 0.4 * rnd.NextDouble()));
+                continue;
+            }
             ReceiverStatus = code == 0 ? "unreachable" : $"HTTP {code}";
+            if (code >= 400 && code < 500 && code != 408 && code != 429) Problem("http" + code, $"Sender: the receiver answers HTTP {code} (check the url); messages stay in the queue and are retried");
+            else if (code == 0) Problem("unreachable", $"Sender: receiver unreachable ({error}); messages stay in the queue and are retried");
             if (error != null && !Update(db, id, "UPDATE outbox SET last_error = $e WHERE id = $id", error)) Interlocked.Increment(ref dbErrors);
             backoff = backoff == 0 ? 1 : Math.Min(60, backoff * 2);
             Pause(backoff * (0.8 + 0.4 * rnd.NextDouble()));
@@ -3269,12 +3325,14 @@ sealed class Sender
 // ======================================================================= M5: test receiver
 // Stands in for the Pair 4 endpoint during tests. Stores each new message (fsync) before it answers.
 // A message id seen before is a repeat (answered 200, not stored again; a different body is a conflict).
-// A new batch that carries an event_uid already stored is a conflict. --fail-every N: every Nth new
+// A new batch that carries an event_uid already stored is a conflict. --reject-every N: every Nth new message is
+// answered 422 and not stored (the Agent sets it aside). --token T: a request without "Authorization: Bearer T" gets 401.
+// --fail-every N: every Nth new
 // message is stored but answered 500, so the Agent has to send it again.
 // Files in --recv-out: received.jsonl (one line per stored message), repeats.log, conflicts.log.
 static class Receiver
 {
-    public static int Run(string prefix, string outDir, int failEvery)
+    public static int Run(string prefix, string outDir, int failEvery, int rejectEvery = 0, string? token = null)
     {
         Directory.CreateDirectory(outDir);
         string store = Path.Combine(outDir, "received.jsonl");
@@ -3290,12 +3348,12 @@ static class Receiver
                 bodyOf[d.RootElement.GetProperty("message_id").GetString()!] = Sha(raw);
                 foreach (var u in BatchUids(body)) uids.Add(u);
             }
-        long stored = bodyOf.Count, repeats = 0, conflicts = 0, forced = 0, bad = 0;
+        long stored = bodyOf.Count, repeats = 0, conflicts = 0, forced = 0, bad = 0, refused = 0, newSeen = 0;
         using var fs = new FileStream(store, FileMode.Append, FileAccess.Write, FileShare.Read);
         var listener = new HttpListener();
         listener.Prefixes.Add(prefix);
         listener.Start();
-        Console.WriteLine($"Test receiver on {prefix}  storing in {outDir}  (already stored: {stored})  fail every: {(failEvery > 0 ? failEvery.ToString(CultureInfo.InvariantCulture) : "off")}");
+        Console.WriteLine($"Test receiver on {prefix}  storing in {outDir}  (already stored: {stored})  fail every: {(failEvery > 0 ? failEvery.ToString(CultureInfo.InvariantCulture) : "off")}  reject every: {(rejectEvery > 0 ? rejectEvery.ToString(CultureInfo.InvariantCulture) : "off")}  token: {(token != null ? "required" : "off")}");
         Console.WriteLine("Press Ctrl+C to stop.");
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; try { listener.Stop(); } catch { } };
 
@@ -3308,6 +3366,13 @@ static class Receiver
             {
                 string text;
                 using (var r = new StreamReader(ctx.Request.InputStream, Encoding.UTF8)) text = r.ReadToEnd();
+                if (token != null && ctx.Request.Headers["Authorization"] != "Bearer " + token)
+                {
+                    refused++;
+                    ctx.Response.StatusCode = 401; ctx.Response.Close();
+                    Console.Write($"\rstored {stored}   repeats {repeats}   forced failures {forced}   conflicts {conflicts}   rejected {bad}   token refused {refused}   ");
+                    continue;
+                }
                 using var doc = JsonDocument.Parse(text);
                 var root = doc.RootElement;
                 string? id = Str(root, "batch_id") ?? Str(root, "alert_id") ?? Str(root, "heartbeat_id");
@@ -3319,6 +3384,7 @@ static class Receiver
                     if (!same) conflicts++;
                     File.AppendAllText(Path.Combine(outDir, same ? "repeats.log" : "conflicts.log"), $"{Fmt.Iso(DateTime.UtcNow)} {(same ? "repeat" : "same id, different body")} {id}\n");
                 }
+                else if (rejectEvery > 0 && ++newSeen % rejectEvery == 0) { code = 422; bad++; }   // test: rejected, not stored
                 else
                 {
                     var clash = BatchUids(root).Where(uids.Contains).ToList();
@@ -3339,7 +3405,7 @@ static class Receiver
             catch (JsonException) { code = 400; bad++; }
             catch (Exception ex) { code = 500; Console.WriteLine($"\nreceiver error: {ex.Message}"); }
             try { ctx.Response.StatusCode = code; ctx.Response.Close(); } catch { }
-            Console.Write($"\rstored {stored}   repeats {repeats}   forced failures {forced}   conflicts {conflicts}   rejected {bad}   ");
+            Console.Write($"\rstored {stored}   repeats {repeats}   forced failures {forced}   conflicts {conflicts}   rejected {bad}   token refused {refused}   ");
         }
         Console.WriteLine();
         Console.WriteLine($"Receiver stopped. stored {stored}, repeats {repeats}, forced failures {forced}, conflicts {conflicts}, rejected {bad}");
