@@ -252,3 +252,32 @@ def test_two_different_canaries_both_count(engine):
     second["evidence"]["canary_id"] = "c2"
     engine.add_rule_match(second)
     assert canary_points(engine, G) == 2 * engine.points["R7_confirmed"]
+
+
+# --- Trusted and protected programs are matched by full path ---------------
+
+def strong_rules(engine, image, guid="p"):
+    out = []
+    for r in ("R1", "R2", "R4"):
+        out += engine.add_rule_match(rule(r, guid=guid) | {"image": image})
+    return out
+
+
+@pytest.mark.parametrize("image", [
+    "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "C:\\Windows\\Temp\\evil.exe",
+])
+def test_unlisted_program_under_windows_is_not_trusted(engine, image):
+    assert strong_rules(engine, image)[-1].state == "High Risk"
+
+
+def test_fake_system_name_is_not_protected(engine):
+    img = "C:\\Users\\x\\AppData\\Local\\Temp\\svchost.exe"
+    engine.add_rule_match(unknown("confirmed", [{"guid": "f", "image": img}]))
+    assert canary_points(engine, "f") == engine.points["R7_single_confirmed"]
+    assert not strong_rules(engine, img, guid="f")[-1].protected
+
+
+def test_installed_program_still_needs_a_second_source(engine):
+    out = strong_rules(engine, "C:\\Program Files\\BackupTool\\backup.exe")
+    assert out[-1].state == "Suspicious"

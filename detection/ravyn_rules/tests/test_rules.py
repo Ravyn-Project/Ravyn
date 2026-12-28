@@ -193,3 +193,34 @@ def test_r5_needs_many_replaced_files():
     assert ("R5", "since_process_start") in fired(run([slow_batch(100, 95)]))
     assert ("R5", "since_process_start") not in fired(run([slow_batch(99, 99)]))
     assert ("R5", "since_process_start") not in fired(run([slow_batch(100, 50)]))
+
+
+# --- Repeats ----------------------------------------------------------------
+
+def snapshot(seq, second, files=40):
+    scope = {"file_write": lv(files), "bytes_written": lv(files * 500000),
+             "distinct_files_written": lv(files), "file_read": lv(files),
+             "bytes_read": lv(files * 500000), "file_rename": lv(0), "file_delete": lv(0)}
+    return {"message_type": "process_batch", "seq": seq,
+            "process": {"guid": "g-long", "image": "s.exe", "status": "running"},
+            "process_stats": {"as_of": f"2026-12-03T09:{second // 60:02d}:{second % 60:02d}.000Z",
+                              "window_seconds": 2, "incomplete": False,
+                              "last_window": scope, "since_process_start": scope}}
+
+
+def test_continuing_behaviour_is_reported_again():
+    keys = [(m.rule_id, m.scope) for m in run([snapshot(i, i) for i in range(1, 92)])]
+    assert keys.count(("R1", "last_window")) == 4          # at 1, 31, 61 and 91 s
+    assert keys.count(("R1", "since_process_start")) <= 1  # never expires: once is enough
+
+
+def test_canary_repeat_is_new_only_after_the_incident_window():
+    def alert(sent_at):
+        return {"message_type": "canary_alert", "sent_at": sent_at, "alert_id": sent_at,
+                "canary_id": "c1", "confirmation": "confirmed", "attribution": "unknown",
+                "process": None, "candidates": [{"guid": "a", "image": "a.exe"}],
+                "events": [{"event_type": "canary_modified", "event_uid": sent_at}]}
+    engine = RuleEngine.from_config(CONFIG)
+    assert engine.process(alert("2026-12-03T09:00:00Z"))
+    assert not engine.process(alert("2026-12-03T09:00:05Z"))
+    assert engine.process(alert("2026-12-03T12:00:00Z"))
