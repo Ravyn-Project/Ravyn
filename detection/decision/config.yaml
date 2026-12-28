@@ -39,8 +39,16 @@ fast_path:
   canary_confirmed: true           # a confirmed canary with a known process
   rules_only_min_score: 80         # rules alone, if their score reaches this...
   rules_only_requires: ["R4"]      # ...and these rules are among them
-  untrusted_location_only: true    # no rules-only fast path for these folders:
-  trusted_locations: ["c:\\windows\\", "c:\\program files\\", "c:\\program files (x86)\\"]
+  # No rules-only fast path for these programs (full path, * allowed).
+  # Installed programs (writing there needs admin rights) and Windows
+  # servicing. The rest of c:\windows is not trusted.
+  trusted_programs:
+    - 'c:\program files\*'
+    - 'c:\program files (x86)\*'
+    - 'c:\windows\system32\msiexec.exe'
+    - 'c:\windows\syswow64\msiexec.exe'
+    - 'c:\windows\servicing\trustedinstaller.exe'
+    - 'c:\windows\winsxs\*\tiworker.exe'
 
 # Canary alerts with an unknown process: how candidates are treated.
 canary_candidates:
@@ -48,14 +56,15 @@ canary_candidates:
   # Never get canary points as a candidate, and are never contained
   # automatically. They are still scored on their own rules and ML evidence.
   protected_processes:
-    - csrss.exe
-    - lsass.exe
-    - winlogon.exe
-    - wininit.exe
-    - services.exe
-    - smss.exe
-    - svchost.exe
-    - explorer.exe
+    - 'c:\windows\system32\csrss.exe'
+    - 'c:\windows\system32\lsass.exe'
+    - 'c:\windows\system32\winlogon.exe'
+    - 'c:\windows\system32\wininit.exe'
+    - 'c:\windows\system32\services.exe'
+    - 'c:\windows\system32\smss.exe'
+    - 'c:\windows\system32\svchost.exe'
+    - 'c:\windows\syswow64\svchost.exe'
+    - 'c:\windows\explorer.exe'
     - system
 
 # A Suspicious process returns to Normal on its own when it has had no new

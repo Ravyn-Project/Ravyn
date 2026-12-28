@@ -15,6 +15,10 @@ counted_levels: ["high", "medium"]
 # Each extra snapshot adds about 0.5 s of delay but cuts false positives.
 consecutive_snapshots: 1
 
+# A last_window rule whose condition stays true is reported again after this
+# many seconds. Must be lower than expiry_seconds in decision/config.yaml.
+repeat_seconds: 30
+
 # Seconds an ended process keeps its rule state (agreed starting value).
 process_grace_seconds: 60
 
@@ -53,3 +57,5 @@ canary:
   # Alerts made only of these event types are ignored
   # (canary reads are still under study).
   ignore_event_types: ["file_read"]
+  # A repeat of the same alert within this time adds nothing. Placeholder.
+  same_incident_seconds: 60

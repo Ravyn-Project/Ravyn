@@ -3,16 +3,17 @@
 The Agent sends a canary alert in two stages:
   1. unconfirmed: ETW saw a process write, rename or delete the canary.
   2. confirmed:   the Watchdog checked the file and its hash changed.
-Each stage produces one match per canary and process; repeats are ignored.
+Each stage produces one match per canary and process; repeats within
+same_incident_seconds are ignored, later ones are a new incident.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from .models import RuleMatch
+from .models import RuleMatch, parse_time
 
 
-def check_canary(msg: dict[str, Any], cfg: dict, version: str, seen: set) -> list[RuleMatch]:
+def check_canary(msg: dict[str, Any], cfg: dict, version: str, seen: dict) -> list[RuleMatch]:
     events = msg.get("events", [])
     event_types = {ev.get("event_type") for ev in events}
 
@@ -26,11 +27,13 @@ def check_canary(msg: dict[str, Any], cfg: dict, version: str, seen: set) -> lis
     attribution = msg.get("attribution", "unknown")
     confirmed = msg.get("confirmation") == "confirmed"
 
-    # One match per canary, process and stage; a repeated alert adds nothing.
+    # One match per canary, process and stage within the incident window.
     key = (msg.get("canary_id"), guid, confirmed)
-    if key in seen:
+    now = parse_time(msg["sent_at"])
+    last = seen.get(key)
+    if last is not None and (now - last).total_seconds() <= cfg["canary"]["same_incident_seconds"]:
         return []
-    seen.add(key)
+    seen[key] = now
 
     known = attribution in ("high", "medium")
     if not known:

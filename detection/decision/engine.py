@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any, Optional
 
@@ -38,8 +39,8 @@ def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def exe_name(image: Optional[str]) -> str:
-    return (image or "").replace("/", "\\").split("\\")[-1].lower()
+def norm_path(image: Optional[str]) -> str:
+    return (image or "").replace("/", "\\").lower()
 
 
 @dataclass
@@ -103,7 +104,7 @@ class DecisionEngine:
         self.ml_many = int(cfg["ml"]["many_events"])
         cc = cfg["canary_candidates"]
         self.pending_for = timedelta(seconds=cc["pending_seconds"])
-        self.protected = {p.lower() for p in cc["protected_processes"]}
+        self.protected = {norm_path(p) for p in cc["protected_processes"]}
         self.quiet = timedelta(seconds=cfg["de_escalation"]["suspicious_quiet_seconds"])
         self.processes: dict[str, ProcessRisk] = {}
         self.pending: list[PendingCanary] = []
@@ -228,7 +229,7 @@ class DecisionEngine:
     def _apply_pending(self, p: PendingCanary, now: datetime) -> list[Decision]:
         """Give each candidate canary points according to how much it stands out."""
         eligible = [c for c in p.candidates
-                    if c.get("guid") and exe_name(c.get("image")) not in self.protected]
+                    if c.get("guid") and norm_path(c.get("image")) not in self.protected]
         if len(eligible) == 1:
             standout = eligible[0]["guid"]
             why = "only candidate"
@@ -258,12 +259,11 @@ class DecisionEngine:
 
     # -------------------------------------------------------------- decision
 
-    def _trusted_location(self, image: Optional[str]) -> bool:
-        """Signed system and installed programs cannot use the rules-only fast path."""
-        if not self.cfg["fast_path"].get("untrusted_location_only"):
-            return False
-        path = (image or "").replace("/", "\\").lower()
-        return any(path.startswith(p) for p in self.cfg["fast_path"]["trusted_locations"])
+    def _trusted_program(self, image: Optional[str]) -> bool:
+        """Listed Windows programs cannot use the rules-only fast path."""
+        path = norm_path(image)
+        return any(fnmatchcase(path, norm_path(p))
+                   for p in self.cfg["fast_path"].get("trusted_programs", []))
 
     def _proc(self, guid: str, image: Optional[str]) -> ProcessRisk:
         proc = self.processes.setdefault(guid, ProcessRisk(guid=guid))
@@ -303,11 +303,11 @@ class DecisionEngine:
             if len(sources) >= 2:
                 state, reason = HIGH_RISK, "high score from two or more sources"
             elif (sources == ["rules"] and rules_score >= fp["rules_only_min_score"]
-                  and not self._trusted_location(proc.image)
+                  and not self._trusted_program(proc.image)
                   and set(fp["rules_only_requires"]) <= rules_ids):
                 state, reason = HIGH_RISK, "strong rules-only evidence (fast path)"
-            elif sources == ["rules"] and self._trusted_location(proc.image):
-                reason = "rules only, from a trusted location; a second source is needed"
+            elif sources == ["rules"] and self._trusted_program(proc.image):
+                reason = "rules only, from a trusted program; a second source is needed"
             else:
                 reason = "high score from one source only; a second source is needed"
         if proc.guid == HOST and state == HIGH_RISK:
@@ -328,5 +328,5 @@ class DecisionEngine:
                        "seen_at": e.seen_at.isoformat(), **e.detail}
                       for e in sorted(active, key=lambda e: e.seen_at)],
             decided_at=now.isoformat(), policy_version=self.version,
-            protected=exe_name(proc.image) in self.protected,
+            protected=norm_path(proc.image) in self.protected,
             host_level=proc.guid == HOST)
