@@ -1,0 +1,147 @@
+{
+  "schema_version": 3,
+  "message_type": "process_batch",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:12.002Z",
+  "batch_id": "WIN-LAB01:{18e00182-5b2e-6b11-1d06-000000001100}:4",
+  "seq": 4,
+  "reason": "max_delay",
+  "process": {
+    "guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+    "guid_source": "sysmon",
+    "pid": 4520,
+    "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+    "parent_image": "C:\\Windows\\explorer.exe",
+    "process_info_source": "sysmon_event_1",
+    "status": "running"
+  },
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-watchdog-000001",
+      "timestamp": "2026-12-03T09:30:11.900Z",
+      "received_at": "2026-12-03T09:30:11.902Z",
+      "late": false,
+      "source": "watchdog",
+      "provider": null,
+      "raw_event_id": null,
+      "event_type": "canary_modified",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "watchdog_etw_match",
+      "file_path": "C:\\Users\\labuser\\Documents\\!RAVYN-decoy-do-not-modify.docx",
+      "last_intact_utc": "2026-12-03T09:30:10.900Z",
+      "detected_utc": "2026-12-03T09:30:11.900Z",
+      "before": {
+        "size": 990,
+        "sha256": "6F1ED002AB5595859014EBF0951522D9C0A3B3B1E5A7E1E6A0D4B1C3E9F2A410"
+      },
+      "after": {
+        "size": 990,
+        "sha256": "D2C7A1B44E0F9C8B7A6D5E4F3C2B1A0918273645F0E1D2C3B4A5968778695A4B"
+      },
+      "is_canary": true,
+      "canary_id": "ecbc813a-555c-449d-bc6d-a5ce071eb90d",
+      "canary_confirmed": true,
+      "dedup_status": "corroborating",
+      "duplicate_of": "WIN-LAB01-etw-000009"
+    }
+  ],
+  "process_stats": {
+    "as_of": "2026-12-03T09:30:12.000Z",
+    "window_seconds": 2,
+    "incomplete": false,
+    "distinct_files_written_capped": false,
+    "counted_since_agent_start": false,
+    "agent_start": "2026-12-03T08:00:02.000Z",
+    "since_process_start": {
+      "file_write": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 21982,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 21470,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    },
+    "last_window": {
+      "file_write": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 21982,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 17374,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

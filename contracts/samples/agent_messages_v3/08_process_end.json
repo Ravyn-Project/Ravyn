@@ -1,0 +1,138 @@
+{
+  "schema_version": 3,
+  "message_type": "process_end",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:12.702Z",
+  "batch_id": "WIN-LAB01:{18e00182-5b2e-6b11-1d06-000000001100}:5",
+  "seq": 5,
+  "reason": "process_end",
+  "process": {
+    "guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+    "guid_source": "sysmon",
+    "pid": 4520,
+    "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+    "parent_image": "C:\\Windows\\explorer.exe",
+    "process_info_source": "sysmon_event_1",
+    "status": "terminated",
+    "end_time": "2026-12-03T09:30:12.200Z",
+    "exit_code": 0
+  },
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-sysmon-000011",
+      "timestamp": "2026-12-03T09:30:12.201Z",
+      "received_at": "2026-12-03T09:30:12.207Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 5,
+      "event_type": "process_terminate",
+      "rule_name": "-",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    }
+  ],
+  "process_stats": {
+    "as_of": "2026-12-03T09:30:12.700Z",
+    "window_seconds": 2,
+    "incomplete": false,
+    "distinct_files_written_capped": false,
+    "counted_since_agent_start": false,
+    "agent_start": "2026-12-03T08:00:02.000Z",
+    "since_process_start": {
+      "file_write": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 21982,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 21470,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    },
+    "last_window": {
+      "file_write": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 1502,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 990,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

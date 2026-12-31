@@ -1,0 +1,264 @@
+{
+  "schema_version": 3,
+  "message_type": "process_batch",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:10.802Z",
+  "batch_id": "WIN-LAB01:{18e00182-5b2e-6b11-1d06-000000001100}:2",
+  "seq": 2,
+  "reason": "max_delay",
+  "process": {
+    "guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+    "guid_source": "sysmon",
+    "pid": 4520,
+    "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+    "parent_image": "C:\\Windows\\explorer.exe",
+    "process_info_source": "sysmon_event_1",
+    "status": "running"
+  },
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-etw-000004",
+      "timestamp": "2026-12-03T09:30:10.400Z",
+      "received_at": "2026-12-03T09:30:10.404Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 27,
+      "event_type": "file_rename",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\report.docx",
+      "new_file_path": "C:\\Users\\labuser\\Documents\\report.docx.locked",
+      "old_path_status": "resolved",
+      "file_key": "0xFFFFA00011112222",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000004",
+      "timestamp": "2026-12-03T09:30:10.450Z",
+      "received_at": "2026-12-03T09:30:10.456Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 2,
+      "event_type": "file_creation_time_changed",
+      "rule_name": "technique_id=T1070.006,technique_name=Timestomp",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "file_path": "C:\\Users\\labuser\\Documents\\report.docx.locked",
+      "creation_time_new": "2024-01-01T00:00:00.000Z",
+      "creation_time_previous": "2026-11-20T14:02:11.513Z",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000005",
+      "timestamp": "2026-12-03T09:30:10.550Z",
+      "received_at": "2026-12-03T09:30:10.554Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\budget.xlsx.locked",
+      "file_key": "0xFFFFA00033334444",
+      "bytes": 4096,
+      "offset": 0,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000006",
+      "timestamp": "2026-12-03T09:30:10.560Z",
+      "received_at": "2026-12-03T09:30:10.564Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\budget.xlsx.locked",
+      "file_key": "0xFFFFA00033334444",
+      "bytes": 4096,
+      "offset": 4096,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000007",
+      "timestamp": "2026-12-03T09:30:10.650Z",
+      "received_at": "2026-12-03T09:30:10.654Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 26,
+      "event_type": "file_delete",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\budget.xlsx",
+      "file_key": "0xFFFFA00055556666",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000005",
+      "timestamp": "2026-12-03T09:30:10.652Z",
+      "received_at": "2026-12-03T09:30:10.658Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 23,
+      "event_type": "file_delete_archived",
+      "rule_name": "Office documents",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "file_path": "C:\\Users\\labuser\\Documents\\budget.xlsx",
+      "is_executable": false,
+      "archived": true,
+      "is_canary": false,
+      "dedup_status": "duplicate",
+      "duplicate_of": "WIN-LAB01-etw-000007"
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000006",
+      "timestamp": "2026-12-03T09:30:10.700Z",
+      "received_at": "2026-12-03T09:30:10.706Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 13,
+      "event_type": "registry_value_set",
+      "rule_name": "technique_id=T1547.001,technique_name=Registry Run Keys / Start Folder",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "registry_key": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\sample",
+      "registry_value": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    }
+  ],
+  "process_stats": {
+    "as_of": "2026-12-03T09:30:10.800Z",
+    "window_seconds": 2,
+    "incomplete": false,
+    "distinct_files_written_capped": false,
+    "counted_since_agent_start": false,
+    "agent_start": "2026-12-03T08:00:02.000Z",
+    "since_process_start": {
+      "file_write": {
+        "high": 0,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 16384,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 20480,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    },
+    "last_window": {
+      "file_write": {
+        "high": 0,
+        "medium": 4,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 16384,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 2,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 20480,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

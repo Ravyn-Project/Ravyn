@@ -1,0 +1,269 @@
+{
+  "schema_version": 3,
+  "message_type": "process_batch",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:11.302Z",
+  "batch_id": "WIN-LAB01:{18e00182-5b2e-6b11-1d06-000000001100}:3",
+  "seq": 3,
+  "reason": "max_delay",
+  "process": {
+    "guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+    "guid_source": "sysmon",
+    "pid": 4520,
+    "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+    "parent_image": "C:\\Windows\\explorer.exe",
+    "process_info_source": "sysmon_event_1",
+    "status": "running"
+  },
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-sysmon-000007",
+      "timestamp": "2026-12-03T09:30:10.900Z",
+      "received_at": "2026-12-03T09:30:10.906Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 17,
+      "event_type": "pipe_created",
+      "rule_name": "-",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "pipe_name": "\\sample_ipc_01",
+      "pipe_is_anonymous": false,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000008",
+      "timestamp": "2026-12-03T09:30:10.950Z",
+      "received_at": "2026-12-03T09:30:10.956Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 10,
+      "event_type": "process_access",
+      "rule_name": "technique_id=T1036,technique_name=Masquerading",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "target_image": "C:\\Windows\\explorer.exe",
+      "target_process_guid": "{18e00182-0a11-6b10-6b00-000000001100}",
+      "granted_access": "0x1410",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000009",
+      "timestamp": "2026-12-03T09:30:11.000Z",
+      "received_at": "2026-12-03T09:30:11.006Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 11,
+      "event_type": "file_create",
+      "rule_name": "-",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "file_path": "C:\\Users\\labuser\\Desktop\\README_RESTORE.txt",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000008",
+      "timestamp": "2026-12-03T09:30:11.002Z",
+      "received_at": "2026-12-03T09:30:11.006Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Desktop\\README_RESTORE.txt",
+      "file_key": "0xFFFFA00077778888",
+      "bytes": 512,
+      "offset": 0,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-sysmon-000010",
+      "timestamp": "2026-12-03T09:30:11.050Z",
+      "received_at": "2026-12-03T09:30:11.056Z",
+      "late": false,
+      "source": "sysmon",
+      "provider": "Microsoft-Windows-Sysmon",
+      "raw_event_id": 3,
+      "event_type": "network_connect",
+      "rule_name": "technique_id=T1571,technique_name=Non-Standard Port",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+      "attribution": "high",
+      "attribution_method": "sysmon_process_guid",
+      "protocol": "tcp",
+      "source_ip": "192.168.56.20",
+      "source_port": 49832,
+      "destination_ip": "192.168.56.99",
+      "destination_port": 4444,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000009",
+      "timestamp": "2026-12-03T09:30:11.100Z",
+      "received_at": "2026-12-03T09:30:11.104Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\!RAVYN-decoy-do-not-modify.docx",
+      "file_key": "0xFFFFA00099990000",
+      "bytes": 990,
+      "offset": 0,
+      "is_canary": true,
+      "canary_id": "ecbc813a-555c-449d-bc6d-a5ce071eb90d",
+      "canary_confirmed": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    },
+    {
+      "event_uid": "WIN-LAB01-etw-000010",
+      "timestamp": "2026-12-03T09:30:10.200Z",
+      "received_at": "2026-12-03T09:30:11.150Z",
+      "late": true,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\photo.jpg",
+      "file_key": "0xFFFFA000AAAA0000",
+      "bytes": 4096,
+      "offset": 0,
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    }
+  ],
+  "process_stats": {
+    "as_of": "2026-12-03T09:30:11.300Z",
+    "window_seconds": 2,
+    "incomplete": false,
+    "distinct_files_written_capped": false,
+    "counted_since_agent_start": false,
+    "agent_start": "2026-12-03T08:00:02.000Z",
+    "since_process_start": {
+      "file_write": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 21982,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 21470,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    },
+    "last_window": {
+      "file_write": {
+        "high": 0,
+        "medium": 7,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 21982,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 5,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 6,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 21470,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

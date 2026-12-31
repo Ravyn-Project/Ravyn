@@ -1,0 +1,130 @@
+{
+  "schema_version": 3,
+  "message_type": "host_batch",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:13.002Z",
+  "batch_id": "WIN-LAB01:host:2",
+  "seq": 2,
+  "reason": "max_delay",
+  "process": null,
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-system-000001",
+      "timestamp": "2026-12-03T09:30:12.950Z",
+      "received_at": "2026-12-03T09:30:12.955Z",
+      "late": false,
+      "source": "system",
+      "provider": "Microsoft-Windows-Kernel-General",
+      "raw_event_id": 1,
+      "event_type": "clock_changed",
+      "pid": null,
+      "process_guid": null,
+      "attribution": "unknown",
+      "attribution_method": "none",
+      "old_time": "2026-12-03T09:30:12.100Z",
+      "new_time": "2026-12-03T09:30:12.950Z",
+      "delta_ms": 850,
+      "changed_by": "C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe",
+      "is_canary": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    }
+  ],
+  "process_stats": {
+    "as_of": "2026-12-03T09:30:13.000Z",
+    "window_seconds": 2,
+    "incomplete": false,
+    "distinct_files_written_capped": false,
+    "counted_since_agent_start": true,
+    "agent_start": "2026-12-03T08:00:02.000Z",
+    "since_process_start": {
+      "file_write": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 1
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 8192
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 1
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      }
+    },
+    "last_window": {
+      "file_write": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_written": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "distinct_files_written": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_read": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "bytes_read": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_rename": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      },
+      "file_delete": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

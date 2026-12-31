@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "message_type": "canary_alert",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:11.105Z",
+  "alert_id": "WIN-LAB01:canary:1",
+  "reason": "critical",
+  "confirmation": "unconfirmed",
+  "canary_id": "ecbc813a-555c-449d-bc6d-a5ce071eb90d",
+  "canary_path": "C:\\Users\\labuser\\Documents\\!RAVYN-decoy-do-not-modify.docx",
+  "process": {
+    "guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+    "guid_source": "sysmon",
+    "pid": 4520,
+    "image": "C:\\Users\\labuser\\AppData\\Local\\Temp\\sample.exe",
+    "parent_image": "C:\\Windows\\explorer.exe",
+    "process_info_source": "sysmon_event_1",
+    "status": "running"
+  },
+  "attribution": "medium",
+  "candidates": [],
+  "events": [
+    {
+      "event_uid": "WIN-LAB01-etw-000009",
+      "timestamp": "2026-12-03T09:30:11.100Z",
+      "received_at": "2026-12-03T09:30:11.104Z",
+      "late": false,
+      "source": "etw",
+      "provider": "Microsoft-Windows-Kernel-File",
+      "raw_event_id": 16,
+      "event_type": "file_write",
+      "pid": 4520,
+      "process_guid": "{18e00182-5b2e-6b11-1d06-000000001100}",
+      "attribution": "medium",
+      "attribution_method": "etw_pid_kernel_process",
+      "file_path": "C:\\Users\\labuser\\Documents\\!RAVYN-decoy-do-not-modify.docx",
+      "file_key": "0xFFFFA00099990000",
+      "bytes": 990,
+      "offset": 0,
+      "is_canary": true,
+      "canary_id": "ecbc813a-555c-449d-bc6d-a5ce071eb90d",
+      "canary_confirmed": false,
+      "dedup_status": "unique",
+      "duplicate_of": null
+    }
+  ]
+}

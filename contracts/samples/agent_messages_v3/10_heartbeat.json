@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "message_type": "heartbeat",
+  "host_id": "WIN-LAB01",
+  "agent_version": "0.4.0",
+  "sent_at": "2026-12-03T09:30:15.000Z",
+  "heartbeat_id": "WIN-LAB01:heartbeat:1029",
+  "interval_seconds": 10,
+  "period": {
+    "from": "2026-12-03T09:30:05.000Z",
+    "to": "2026-12-03T09:30:15.000Z"
+  },
+  "agent_start": "2026-12-03T08:00:02.000Z",
+  "boot_time": "2026-12-03T07:58:41.000Z",
+  "clock": {
+    "clock_changes_in_period": 1,
+    "backend_offset_ms": null
+  },
+  "sources": {
+    "sysmon": {
+      "status": "running",
+      "config_sha256": "81933B12EC8DF9EDCB1175AFF7DB0DFC0076600D1EE4F71F7606869146449A0F",
+      "dropped_events": 0,
+      "loss_ranges": []
+    },
+    "etw_kernel_file": {
+      "status": "running",
+      "dropped_events": 0,
+      "loss_ranges": []
+    },
+    "etw_kernel_process": {
+      "status": "running",
+      "dropped_events": 0,
+      "loss_ranges": []
+    },
+    "watchdog": {
+      "status": "running",
+      "canary_count": 3,
+      "canaries_intact": 2,
+      "dropped_events": 0,
+      "loss_ranges": []
+    }
+  },
+  "queue": {
+    "pending_messages": 0,
+    "oldest_pending_at": null,
+    "disk_bytes": 0
+  },
+  "totals": {
+    "messages_by_type": {
+      "process_batch": 4,
+      "canary_alert": 2,
+      "host_batch": 2,
+      "process_end": 1
+    },
+    "events_by_source": {
+      "sysmon": 11,
+      "etw": 12,
+      "watchdog": 1,
+      "system": 1
+    },
+    "events_total": 25,
+    "duplicate_events": 2,
+    "corroborating_events": 1,
+    "late_events": 1,
+    "unattributed_events": 3
+  },
+  "settings": {
+    "batch_max_delay_ms": 500,
+    "batch_max_events": 2000,
+    "window_seconds": 2,
+    "read_events_enabled": false,
+    "local_copy_enabled": false
+  }
+}
