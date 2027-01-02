@@ -1,0 +1,19 @@
+{
+  "scenarios": [
+    {"name": "S01_fast_newfile", "rate": [10, 60], "pattern": "new_file", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S02_fast_rename_canary", "rate": [10, 60], "pattern": "rename", "extension": ".locked", "files": 200, "canary": "early", "canary_count": 1, "note": true, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S03_fast_both_canary_late", "rate": [10, 60], "pattern": "both", "extension": ".enc", "files": 300, "canary": "late", "canary_count": 3, "note": true, "location": "roaming", "process_tree": "direct", "workers": 1},
+    {"name": "S04_fast_inplace", "rate": [10, 60], "pattern": "in_place", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "downloads", "process_tree": "direct", "workers": 1},
+    {"name": "S05_fast_small", "rate": [10, 60], "pattern": "rename", "extension": ".locked", "files": 20, "canary": "none", "canary_count": 0, "note": false, "location": "downloads", "process_tree": "direct", "workers": 1},
+    {"name": "S06_moderate_newfile", "rate": [2, 6], "pattern": "new_file", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S07_moderate_rename", "rate": [2, 6], "pattern": "rename", "extension": ".enc", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "roaming", "process_tree": "direct", "workers": 1},
+    {"name": "S08_moderate_inplace", "rate": [2, 6], "pattern": "in_place", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S09_slow_rename", "rate": [0.2, 1], "pattern": "rename", "extension": ".locked", "files": 240, "canary": "none", "canary_count": 0, "note": false, "location": "roaming", "process_tree": "direct", "workers": 1},
+    {"name": "S10_slow_inplace", "rate": [0.2, 1], "pattern": "in_place", "extension": ".locked", "files": 240, "canary": "none", "canary_count": 0, "note": false, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S11_slow_newfile_canary", "rate": [0.2, 1], "pattern": "new_file", "extension": ".locked", "files": 240, "canary": "early", "canary_count": 1, "note": false, "location": "temp", "process_tree": "direct", "workers": 1},
+    {"name": "S12_workers_fast", "rate": [10, 60], "pattern": "rename", "extension": ".locked", "files": 300, "canary": "none", "canary_count": 0, "note": true, "location": "temp", "process_tree": "direct", "workers": 4},
+    {"name": "S13_workers_moderate", "rate": [2, 6], "pattern": "new_file", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "downloads", "process_tree": "direct", "workers": 4},
+    {"name": "S14_launcher_canary", "rate": [10, 60], "pattern": "rename", "extension": ".locked", "files": 200, "canary": "early", "canary_count": 2, "note": true, "location": "temp", "process_tree": "launcher", "workers": 1},
+    {"name": "S15_launcher_workers", "rate": [2, 6], "pattern": "both", "extension": ".locked", "files": 200, "canary": "none", "canary_count": 0, "note": false, "location": "roaming", "process_tree": "launcher", "workers": 3}
+  ]
+}
