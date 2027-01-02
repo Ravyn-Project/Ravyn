@@ -1,0 +1,55 @@
+# Ravyn rule thresholds.
+#
+# IMPORTANT: every number below is a PLACEHOLDER chosen only so the
+# examples run. None of them is validated. Real values must be set from
+# benign workload runs and simulator runs (see README, "Calibration").
+
+rule_version: "0.2.0"
+
+# Attribution levels a rule counts. "low" is reported as evidence only;
+# "unknown" never appears in process snapshots (it goes to host_batch).
+counted_levels: ["high", "medium"]
+
+# A rule fires only after its condition holds in this many consecutive
+# snapshots of the same process. 1 = fire at once (fastest detection).
+# Each extra snapshot adds about 0.5 s of delay but cuts false positives.
+consecutive_snapshots: 1
+
+# Seconds an ended process keeps its rule state (agreed starting value).
+process_grace_seconds: 60
+
+R1_mass_file_modification:
+  files_per_second: 10          # last_window: distinct files written / s
+  total_distinct_files: 300     # since_process_start: slow ransomware
+
+R2_abnormal_io:
+  min_writes_per_second: 10     # ignore quiet processes
+  min_bytes_written: 1048576    # 1 MiB in the window
+  read_write_ratio_min: 0.7     # bytes_read / bytes_written close to 1:
+  read_write_ratio_max: 1.5     # the file is read, then rewritten
+
+R3_mass_rename:
+  renames_per_second: 5
+  total_renames: 200
+
+R4_file_replacement:
+  min_distinct_files: 8         # last_window (moderate ransomware: 4+ files/s)
+  min_total_files: 30           # since_process_start (slow ransomware)
+  rename_ratio: 0.8             # renames / distinct files written
+  delete_ratio: 0.8             # deletes / distinct files written
+
+R4E_early_file_replacement:      # weak signal, severity low
+  min_distinct_files: 3         # only a handful of files
+  min_bytes_written: 4096       # ignore near-empty writes
+  read_write_ratio_min: 0.7     # read and rewritten at about the same size
+  read_write_ratio_max: 1.5
+  min_replace_ratio: 0.3        # (renames + deletes) / distinct files written
+
+R5_sustained_file_replacement:   # slow ransomware, severity high
+  min_total_files: 100          # since_process_start
+  replace_ratio: 0.8            # max(renames, deletes) / distinct files written
+
+canary:
+  # Alerts made only of these event types are ignored
+  # (canary reads are still under study).
+  ignore_event_types: ["file_read"]
