@@ -89,6 +89,7 @@ static class Program
             else if (a == "--reject-every" && more) rejectEvery = int.Parse(args[++i], CultureInfo.InvariantCulture);
             else if (a == "--token" && more) recvToken = args[++i];
             else if (a == "--token-file" && more) s.TokenFile = args[++i];
+            else if (a == "--archive-cleanup" && more) s.ArchiveCleanup = args[++i];
             else if (a == "--local-copy") s.LocalCopy = true;
             else if (a == "--restore-seconds" && more) s.RestoreSeconds = Math.Max(0, int.Parse(args[++i], CultureInfo.InvariantCulture));
             else if (a == "--settings" && more) i++;
@@ -146,6 +147,11 @@ sealed class Settings
     // file of its own (first line), not in settings.json, so the settings can be shown or shared without it. The Agent
     // limits the file to SYSTEM and Administrators at start. No file or an empty one: requests go without the header.
     public string TokenFile = Path.Combine(AgentDir, "token.txt");
+    // 2027-01-02 (user decision, limits agreed with Pair 3): Sysmon archive cleanup, done by the Agent because only SYSTEM
+    // can open C:\Sysmon. off | dry_run (log what would be removed, remove nothing) | on. dry_run until the log is checked.
+    public string ArchiveCleanup = "dry_run";
+    public string ArchiveDir = @"C:\Sysmon";
+    public int ArchiveMaxDays = 7, ArchiveMaxGb = 5, ArchiveMinFreeGb = 10;
 
     // settings.json (snake_case names); missing file or fields keep the defaults.
     public static Settings Load(string file)
@@ -165,6 +171,11 @@ sealed class Settings
         s.LocalCopyMaxMb = Math.Max(1, I("local_copy_max_mb") ?? (int)s.LocalCopyMaxMb);
         s.Priority = S("priority") ?? s.Priority;
         s.TokenFile = S("token_file") ?? s.TokenFile;
+        s.ArchiveCleanup = S("archive_cleanup") ?? s.ArchiveCleanup;
+        s.ArchiveDir = S("archive_dir") ?? s.ArchiveDir;
+        s.ArchiveMaxDays = Math.Max(1, I("archive_max_days") ?? s.ArchiveMaxDays);
+        s.ArchiveMaxGb = Math.Max(1, I("archive_max_gb") ?? s.ArchiveMaxGb);
+        s.ArchiveMinFreeGb = Math.Max(0, I("archive_min_free_gb") ?? s.ArchiveMinFreeGb);
         s.HeartbeatSeconds = Math.Max(5, I("heartbeat_seconds") ?? s.HeartbeatSeconds);
         s.HoldMs = I("hold_ms") ?? s.HoldMs;
         s.FlushMs = Math.Max(0, I("flush_ms") ?? s.FlushMs);
@@ -815,6 +826,10 @@ sealed class Agent
         }
         sender = new Sender(queue.Path, set.Url, LoadToken(), Log);
         sender.Start();
+        // Test runs never touch the Sysmon archive.
+        var archive = !Timed && set.ArchiveCleanup is "dry_run" or "on" ? new ArchiveCleanup(set, Log) : null;
+        if (archive == null) Log($"Sysmon archive cleanup: off{(Timed ? " (test run)" : "")}");
+        archive?.Start();
 
         var sw = Stopwatch.StartNew();
         SelfTest? test = null;
@@ -840,6 +855,7 @@ sealed class Agent
         if (set.Mode != "service") Console.WriteLine();
         Log("Stopping");
 
+        archive?.Stop();
         watchdog?.Stop();
         watcher.Enabled = false;
         try { clockWatcher.Enabled = false; } catch (Exception) { }
@@ -3177,6 +3193,197 @@ sealed class OutboxQueue : IDisposable
 //   401, 403 = bad or missing token: the message stays pending; retried every 60 s (+-20%) until the token works.
 //   Any other reply, no answer, 5xx, 408, 429 = wait and retry the same message: 1 s, doubling up to 60 s, +-20%.
 //   (Other 4xx such as 404 are a setting or server problem, not the message's, so they are retried too: assumption.)
+// 2027-01-02: Sysmon archive cleanup (limits agreed with Pair 3). Runs 2 min after start, then every 10 min, on a
+// thread-pool thread. Rules, in order: (1) a file that entered the archive more than archive_max_days ago goes;
+// (2) while the archive is over archive_max_gb, the oldest go; (3) while free space on its drive is under
+// archive_min_free_gb, the oldest go until it is reached or the archive is empty. The free-space rule wins.
+// "Entered the archive": Sysmon keeps the deleted file's own modified time, so that time is not used. It is the
+// earlier of the file's created time (set when Sysmon archives it) and the time the Agent first saw it (archive-seen.tsv). Every file is listed in archive-cleanup.log (UTC, tab-separated,
+// with its SHA-256 when removed). A real run removes at most 2 GB, so a big first cleanup is spread over many runs.
+// Files created less than 60 s ago are never touched (Sysmon may still be writing them).
+sealed class ArchiveCleanup
+{
+    const long PerRunBytes = 2L << 30;
+    readonly Settings set;
+    readonly Action<string> log;
+    readonly string seenFile = Path.Combine(Settings.AgentDir, "archive-seen.tsv");
+    readonly string logFile = Path.Combine(Settings.AgentDir, "archive-cleanup.log");
+    readonly CancellationTokenSource cts = new();
+    Timer? timer;
+    int running;
+
+    public ArchiveCleanup(Settings s, Action<string> l) { set = s; log = l; }
+
+    public void Start()
+    {
+        log($"Sysmon archive cleanup: {set.ArchiveCleanup} | {set.ArchiveDir} | older than {set.ArchiveMaxDays} days, archive over {set.ArchiveMaxGb} GB, free space under {set.ArchiveMinFreeGb} GB | log {logFile}");
+        timer = new Timer(_ => Pass(), null, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(10));
+    }
+
+    public void Stop()
+    {
+        cts.Cancel();
+        timer?.Dispose();
+        for (int i = 0; i < 50 && Volatile.Read(ref running) == 1; i++) Thread.Sleep(100);
+    }
+
+    // Size and times are read once, at listing: after a delete FileInfo would read the disk again and throw.
+    sealed record Item(FileInfo F, DateTime Entered, long Bytes, DateTime Created, DateTime Modified);
+
+    void Pass()
+    {
+        if (Interlocked.Exchange(ref running, 1) == 1) return;
+        try { Run(); }
+        catch (Exception ex) { log($"Sysmon archive cleanup failed: {ex.GetType().Name}: {ex.Message}"); }
+        finally { Volatile.Write(ref running, 0); }
+    }
+
+    void Run()
+    {
+        bool dry = set.ArchiveCleanup != "on";
+        var now = DateTime.UtcNow;
+        var dir = new DirectoryInfo(set.ArchiveDir);
+        if (!dir.Exists) { log($"Sysmon archive cleanup: {set.ArchiveDir} not found"); return; }
+
+        var seen = LoadSeen();
+        var files = dir.GetFiles("*", SearchOption.TopDirectoryOnly);
+        var nowSeen = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in files) nowSeen[f.Name] = seen.TryGetValue(f.Name, out var t) ? t : now;
+        SaveSeen(nowSeen);
+
+        // 2027-01-02 (user decision): Sysmon sets a file's created time when it puts it in the archive (seen on the VM:
+        // created 2026-12-18, modified 2026-12-04), so the earlier of that and the first time the Agent saw it counts.
+        var items = files.Select(f => new Item(f, f.CreationTimeUtc < nowSeen[f.Name] ? f.CreationTimeUtc : nowSeen[f.Name], f.Length, f.CreationTimeUtc, f.LastWriteTimeUtc))
+                         .OrderBy(i => i.Entered).ThenBy(i => i.Created).ThenBy(i => i.F.Name, StringComparer.OrdinalIgnoreCase)
+                         .ToList();
+        long total = items.Sum(i => i.Bytes);
+        long free = new DriveInfo(Path.GetPathRoot(dir.FullName)!).AvailableFreeSpace;
+        long maxBytes = (long)set.ArchiveMaxGb << 30, minFree = (long)set.ArchiveMinFreeGb << 30;
+        var cutoff = now.AddDays(-set.ArchiveMaxDays);
+
+        // Plan: which files go and why, in the order above, as if each removal freed its size.
+        var plan = new List<(Item I, string Reason)>();
+        long left = total, freeAfter = free;
+        foreach (var i in items)
+        {
+            if (i.Created > now.AddSeconds(-60)) continue;
+            string? why = i.Entered < cutoff ? "age" : left > maxBytes ? "size" : freeAfter < minFree ? "free_space" : null;
+            if (why == null) continue;
+            plan.Add((i, why));
+            left -= i.Bytes; freeAfter += i.Bytes;
+        }
+
+        long done = 0; int removed = 0, failed = 0;
+        using (var w = OpenLog())
+        {
+            foreach (var (i, why) in plan)
+            {
+                if (cts.IsCancellationRequested) break;
+                if (!dry && done >= PerRunBytes) break;
+                string sha = "", result = dry ? "would_remove" : "removed";
+                if (!dry)
+                {
+                    try
+                    {
+                        using (var fs = new FileStream(i.F.FullName, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 1 << 20))
+                            sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs));
+                        Remove(i.F);
+                        removed++; done += i.Bytes;
+                    }
+                    catch (FileNotFoundException) { result = "already_gone"; sha = ""; }
+                    catch (Exception ex) { result = "failed: " + ex.Message.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '); sha = ""; failed++; }
+                }
+                else done += i.Bytes;
+                w.WriteLine(string.Join('\t', Fmt.Iso(DateTime.UtcNow), result, why, i.F.Name, i.Bytes.ToString(CultureInfo.InvariantCulture),
+                    Fmt.Iso(i.Entered), Fmt.Iso(i.Created), Fmt.Iso(i.Modified), sha));
+                w.Flush();   // each line on disk at once, so a removed file is never left out of the log
+            }
+            w.WriteLine(string.Join('\t', Fmt.Iso(DateTime.UtcNow), dry ? "dry_run_pass" : "pass",
+                $"files {items.Count}", $"archive {total / 1048576.0:F0} MB", $"free {free / 1073741824.0:F1} GB",
+                $"planned {plan.Count} ({plan.Sum(p => p.I.Bytes) / 1048576.0:F0} MB)", dry ? "" : $"removed {removed} ({done / 1048576.0:F0} MB), failed {failed}"));
+        }
+        string N(string r) => $"{plan.Count(p => p.Reason == r)}";
+        log(dry
+            ? $"Sysmon archive cleanup (dry run): {items.Count} files, {total / 1073741824.0:F2} GB, free {free / 1073741824.0:F1} GB; would remove {plan.Count} files, {plan.Sum(p => p.I.Bytes) / 1073741824.0:F2} GB (age {N("age")}, size {N("size")}, free space {N("free_space")}); nothing removed"
+            : $"Sysmon archive cleanup: {items.Count} files, {total / 1073741824.0:F2} GB, free {free / 1073741824.0:F1} GB; removed {removed} files, {done / 1073741824.0:F2} GB, failed {failed}; {plan.Count - removed - failed} left for the next runs");
+    }
+
+    // 2027-01-02: some archived files keep the ACL of the Windows file they copy (TrustedInstaller full, SYSTEM read only),
+    // so a plain delete by SYSTEM is refused. Then the file is opened for delete with backup semantics, which the
+    // restore privilege allows whatever the file's ACL says (LocalSystem holds it; it is turned on once, here).
+    static int restoreOn;
+    void Remove(FileInfo f)
+    {
+        if ((f.Attributes & FileAttributes.ReadOnly) != 0) try { f.Attributes &= ~FileAttributes.ReadOnly; } catch (UnauthorizedAccessException) { }
+        try { File.Delete(f.FullName); return; }
+        catch (UnauthorizedAccessException) { }
+        if (Interlocked.CompareExchange(ref restoreOn, 1, 0) == 0)
+            log(Native.EnablePrivilege("SeRestorePrivilege") ? "Sysmon archive cleanup: restore privilege on (for files whose ACL refuses SYSTEM)" : $"Sysmon archive cleanup: restore privilege not turned on (error {Marshal.GetLastWin32Error()})");
+        using (var h = Native.CreateFileW(f.FullName, 0x00010000 /* DELETE */, 7 /* share read, write, delete */, IntPtr.Zero, 3 /* OPEN_EXISTING */,
+                   0x02000000 | 0x04000000 /* BACKUP_SEMANTICS | DELETE_ON_CLOSE */, IntPtr.Zero))
+        {
+            if (h.IsInvalid) throw new UnauthorizedAccessException($"delete refused (error {Marshal.GetLastWin32Error()})");
+        }
+        if (File.Exists(f.FullName)) throw new IOException("still there after delete");
+    }
+
+    static class Native
+    {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        public static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr sa, uint disposition, uint flags, IntPtr template);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern bool LookupPrivilegeValueW(string? system, string name, out long luid);
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TokenPrivilege state, int len, IntPtr prev, IntPtr retLen);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [StructLayout(LayoutKind.Sequential, Pack = 4)] struct TokenPrivilege { public int Count; public long Luid; public int Attributes; }
+
+        public static bool EnablePrivilege(string name)
+        {
+            if (!OpenProcessToken(Process.GetCurrentProcess().Handle, 0x0020 | 0x0008 /* ADJUST | QUERY */, out var tok)) return false;
+            try
+            {
+                if (!LookupPrivilegeValueW(null, name, out var luid)) return false;
+                var tp = new TokenPrivilege { Count = 1, Luid = luid, Attributes = 2 /* ENABLED */ };
+                return AdjustTokenPrivileges(tok, false, ref tp, Marshal.SizeOf<TokenPrivilege>(), IntPtr.Zero, IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;
+            }
+            finally { CloseHandle(tok); }
+        }
+    }
+
+    StreamWriter OpenLog()
+    {
+        Directory.CreateDirectory(Settings.AgentDir);
+        if (File.Exists(logFile) && new FileInfo(logFile).Length > 50L * 1024 * 1024) File.Move(logFile, logFile + ".1", true);
+        bool isNew = !File.Exists(logFile);
+        var w = new StreamWriter(logFile, true, new UTF8Encoding(false));
+        if (isNew) w.WriteLine("utc\tresult\treason\tfile\tbytes\tentered_archive\tcreated\tmodified\tsha256");
+        return w;
+    }
+
+    Dictionary<string, DateTime> LoadSeen()
+    {
+        var d = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        if (!File.Exists(seenFile)) return d;
+        foreach (var line in File.ReadLines(seenFile))
+        {
+            int t = line.IndexOf('\t');
+            if (t > 0 && long.TryParse(line.AsSpan(t + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var ticks))
+                d[line[..t]] = new DateTime(ticks, DateTimeKind.Utc);
+        }
+        return d;
+    }
+
+    void SaveSeen(Dictionary<string, DateTime> d)
+    {
+        string tmp = seenFile + ".tmp";
+        File.WriteAllLines(tmp, d.Select(kv => kv.Key + "\t" + kv.Value.Ticks.ToString(CultureInfo.InvariantCulture)));
+        File.Move(tmp, seenFile, true);
+    }
+}
+
 sealed class Sender
 {
     readonly string dbPath, url;
